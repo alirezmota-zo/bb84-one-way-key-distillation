@@ -25,3 +25,7 @@ These commands check file identity and module coverage. The full Lean build is a
 ## Related work
 
 The paper builds on [Titov's reflected preprocessing family](https://github.com/DTitovAI/physics-commons-research/blob/1b6ca2bf8e7dacfbef4d582bc74be350a97ad83b/pc-250-correlated-noise/proof.md#L5-L22) and the earlier group-translation construction of [Hayashi and Salek, Corollary IV.2](https://arxiv.org/html/2610.03580v1#S4). Section 1 explains the common reduced-source assumptions and numerical comparison.
+
+---
+
+[Voluntary gifts](https://alirezmota-zo.github.io/donate)
