@@ -1,0 +1,852 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{lmodern,amsmath,amssymb,amsthm}
+\DeclareMathSizes{10.95}{10.95}{8}{6}
+\DeclareMathSizes{10}{10}{8}{6}
+\DeclareMathSizes{9}{10}{8}{6}
+\DeclareMathSizes{12}{10.95}{8}{6}
+\DeclareFontFamily{OML}{lmm}{\skewchar\font127}
+\DeclareFontShape{OML}{lmm}{m}{it}{<->lmmi10}{}
+\DeclareFontShape{TU}{lmtt}{m}{n}{<->"[lmmono10-regular]:"}{}
+\usepackage[hidelinks,pdfauthor={Ali Reza Motavalli},
+pdftitle={One-way key distillation at 13.4\% error},pdfsubject={A finite entropy certificate and a direct coding proof for an i.i.d. Bell-diagonal source}]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\newcommand{\lean}[1]{{\small\texttt{#1}}}
+\newcommand{\referenceitem}[1]{\par\addvspace{4pt}\noindent
+\hangindent=2em\hangafter=1\hypertarget{ref#1}{}\makebox[2em][l]{[#1]}}
+\title{One-way key distillation at 13.4\% error}
+\author{Ali Reza Motavalli\thanks{Independent researcher. Email: \href{mailto:armotresearch@gmail.com}{\texttt{armotresearch@gmail.com}}.}\\[14pt]\small\itshape For Zohre\\[8pt]}
+\date{27 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+
+We consider independent, identically distributed Bell-diagonal qubit pairs with bit and phase error probabilities both equal to $67/500$. For this ideal reduced source, one sequence of forward protocols achieves a limiting gross rate above $184389/10^{32}=1.84389\times10^{-27}$ bits per sifted pair. The half trace distance to matching uniform keys independent of the actual public transcript and quantum side register tends to zero uniformly over compatible joint weights and finite global purifications.
+
+A private bias shared across 8,192 sites produces two reflected mixtures. Permutation symmetry reduces their entropy comparison to ordered products in symmetric powers. Pairing the discarded modes by reflection limits their information cost. An exact integer certificate proves the strict margin. A single binary Hankel matrix at each outer length assigns the key and public bin. Their joint classical law with the public mask is exactly uniform for all sufficiently large lengths.
+
+Lean verifies the finite calculation, the existence of the code sequence and the joint-state limit. The rate bound gives no practical performance guarantee.
+\end{abstract}
+
+{\hyphenpenalty=10000\noindent\textbf{Use of AI.} ChatGPT 5.3 and Codex was used to assist with the mathematics, formalization, checks and writing. The author selected the problem, critically examined intermediate arguments and directed the search for symmetries and higher-dimensional representations.\par}
+
+\section*{Introduction}
+
+A shared random bias makes the sites of a private word correlated. The resulting reference states act on a space of dimension $2^{8192}$. Two symmetries make a direct comparison possible. Permutations separate the trace calculation into sectors. Reflection pairs the conditional states inside each sector and controls the entropy cost of truncation. In the coding proof the same reflection gives every logical word the same conditional spectrum.
+
+The model begins with ideal sifted BB84 pairs and exact marginal error probabilities. It assumes private randomness and authenticated communication from Alice to Bob. It excludes parameter estimation, correlations between reduced pairs, device effects and the cost of authentication. The result gives a sufficient condition at a single point. The one-way error threshold remains open.
+
+Sections 1–5 place the theorem in context and reduce it to a strict information inequality. Sections 6–11 prove the inequality. Sections 12–15 select one code sequence and compare the joint states. Section 16 and the appendix identify the formal statements and the checks.
+
+\newpage
+\section{Achievable ranges and comparison}
+
+We compare equal bit and phase error probabilities. Rates count gross bits per sifted pair before authentication costs. Write $h_2$ for binary entropy in bits.
+
+\subsection*{From independent noise to block coding}
+
+Shor and Preskill’s CSS argument gives the symmetric expression $1-2h_2(q)$ and the familiar value near 11\%~\hyperlink{ref1}{[1]}. Kraus, Gisin and Renner reported a gain to about 12.4\% by adding private noise~\hyperlink{ref2}{[2]}. Renner, Gisin and Kraus developed the information-theoretic proof~\hyperlink{ref3}{[3]}. Renes and Smith gave a private-state formulation~\hyperlink{ref4}{[4]}.
+
+Smith, Renes and Smolin combined independent private flips and repetition blocks. They report 12.92\% for length 400 and local flip probability 0.32~\hyperlink{ref5}{[5]}. Kern and Renes report a numerical zero of 12.9379\% for length 500 and flip probability 0.32656~\hyperlink{ref6}{[6]}. These numerical values describe particular constructions.
+
+\subsection*{Correlated preprocessing}
+
+Denis Titov’s submission~\hyperlink{ref7}{[7]} states positive one-way rates for ideal BB84 throughout
+\[
+0\le q<q_{\mathrm G}=\frac{2-\sqrt{3}}{2}=0.13397459621556\ldots
+\]
+
+Our four-branch law belongs to Titov’s reflected family. Set his latent variable to $s=\sqrt m\,t$ for each signed tilt $t$. The public XOR mask and the reference instrument also occur there. His construction can repeat one logical letter across several inner blocks before coding. Here each inner block carries a fresh logical letter. We compare the two entropies directly at finite $m$.
+
+For the exact test point, \lean{Stress.\allowbreak{}fractionalGap} proves
+\[
+\frac{254037}{10^{10}}<\frac{67}{500}-q_{\mathrm G}<\frac{254038}{10^{10}}.
+\]
+
+The gap is about 0.00254038 percentage points. Both calculations use a rate per sifted bit and the same fixed-marginal Bell family at the reduced-source stage. Titov additionally invokes sampling and a permutation reduction. Theorem 1 assumes the reduced product state directly. The difference concerns error probability. A throughput comparison would require identical source parameters.
+
+\subsection*{Related constructions and evidence}
+
+Bennett and Brassard introduced the original protocol~\hyperlink{ref10}{[10]}. Mayers’ earlier proof reports a range below 7.4\% under its own assumptions~\hyperlink{ref11}{[11]}. With local randomization, Woodhead gives the limiting value 12.4120\%~\hyperlink{ref12}{[12]}.
+
+\subsection*{The translation construction}
+
+Smith, Renes and Smolin use a channel to compare compatible Bell weights and exploit permutation symmetry~\hyperlink{ref5}{[5]}. Tikku, Berta and Renes give a three-use example for the associated channels~\hyperlink{ref13}{[13]}. Hayashi and Salek’s Corollary IV.2, Eq.~(19)~\hyperlink{ref14}{[14]}, gives the achievable covariant channel expression
+\[
+\frac{\Delta_m(P_3*P_1)-\Delta_m(P_1)}m ,
+\]
+where $\Delta_m$ is the entropy of the average receiver output minus that of the average side output, and $*$ denotes group convolution.
+
+In their notation take $P_1$ to be the logical-zero law from Section 3 and let $P_3$ give equal mass to $0^m$ and $1^m$. The two translates are exactly the two laws used here. Covariance makes the two conditional output entropies equal on each channel, so the expression becomes $(b-\chi)/m$ in the notation of Section 5, in nats. Theorem VIII.1 of~\hyperlink{ref14}{[14]} gives a two-use rate above $10^{-6}$ nats per use at $621/5000$. Grishin and Zabokritskiy report a three-use certificate at $4981/40000$~\hyperlink{ref30}{[30]}. Sections 4 and 15 account for the public mask and the physical joint state in our source model.
+
+\subsection*{Written ranges and finite checks}
+
+Each row pairs a submitted argument with a separate 2,000-site noisy-repetition calculation run by Physics Commons. The right column records the error probability of that calculation.
+
+\begin{center}\small
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.26}
+\begin{tabular}{@{}p{.225\linewidth}p{.52\linewidth}r@{}}
+\hline
+\textbf{Submitted work} & \textbf{Written result} & \textbf{Checker point}\\
+\hline
+Titov, \#228~\hyperlink{ref15}{[15]} & \raggedright Noisy repetition for $0<q<q_*$, with $q_*\approx13.11510107\%$ & 13.005\%\\
+Titov, \#231~\hyperlink{ref7}{[7]} & Correlated preprocessing for $q<q_{\rm G}$ & 13.011\%\\
+Bo Chen, \#909~\hyperlink{ref16}{[16]} & Same cubic bound on the supremum and a finite entropy calculation & 13.0137\%\\
+\hline
+\end{tabular}
+\end{center}
+
+In \#228 the auxiliary variable $b_*\in(0,1)$ solves $1+b_*-3b_*^2-b_*^3=0$. The error probability is $q_*=(1-\sqrt{1-b_*^2})/2$. Titov leaves the rate at $q=q_*$ open~\hyperlink{ref15}{[15]}.
+
+Titov separately describes a construction at 13.397459\%~\hyperlink{ref7}{[7]} and a direct calculation at 13.365\% with $2^{14}$ sites per inner block and $2^{21}$ blocks per logical bit~\hyperlink{ref17}{[17]}.
+
+Bo Chen’s independent cubic analysis gives a lower bound $q_*$ on the supremum. His finite proof gives more than $2.98\times10^{-18}$ bits per sifted bit at 13.0137\% with flip probability 0.393~\hyperlink{ref16}{[16]}. McBee reports a noisy-repetition example at 13.11\% with 300 million sites and flip probability 0.475~\hyperlink{ref24}{[24]}. A submission by JarethWayneHill uses reflected mixtures and Schur sectors at 13.37\%~\hyperlink{ref23}{[23]}. These are comparisons with the authors’ reported results.
+
+Boche and Janßen prove uniform forward coding for a class of memoryless sources~\hyperlink{ref18}{[18]}. Here the same deterministic assignment must serve all joint weights. Sections 12–15 make that selection while retaining the actual transcript in the final comparison.
+
+\section{Source and security theorem}
+
+Let $D,F\in\{0,1\}$ be bit and phase labels, let $q=67/500$, and set $p=\Pr(D=F=1)$. The one-site Bell weights in the order $00,01,10,11$ are
+\[
+\lambda(p)=(1-2q+p,\ q-p,\ q-p,\ p),\qquad 0\le p\le q.
+\]
+
+Write $|\Phi_{df}\rangle=2^{-1/2}\sum_{z=0}^1(-1)^{fz}|z,z\oplus d\rangle$ and $\omega_p=\sum_{d,f}\lambda_{df}|\Phi_{df}\rangle\langle\Phi_{df}|$. For $N=mn$ sites the reduced state of the two legitimate registers is exactly $\omega_p^{\otimes N}$. A single common $p$ is used at every site. Neither endpoint is excluded.
+
+The complex side register has arbitrary finite dimension. In a computational basis, let $M_{a,(z,y)}$ be purification amplitudes with $z,y\in\{0,1\}^N$. Admissibility means
+\[
+\sum_a M_{a,(z,y)}\overline{M_{a,(w,u)}}=
+\prod_{i=1}^N\langle z_i,y_i|\omega_p|w_i,u_i\rangle .
+\]
+
+The condition constrains a reduced density matrix. The purifying basis may jointly mix all $N$ sites. A canonical purification, with orthonormal labels $(d,f)$ at each site, gives an explicit admissible matrix at every $p$.
+
+\newpage
+\subsection*{Theorem 1. Uniform forward achievability}
+
+Set $m=8192$ and $a_0=184389/10^{32}$. There are real numbers $S_\infty>a_0$, $G$ and one sequence of forward protocols $c_n$. For each length the key alphabet size $K_n$ is a power of two. The public transcript alphabet $\mathcal T_n$ and limiting rate obey
+\[
+\ln|\mathcal T_n|\le nG,\qquad
+\lim_{n\to\infty}\frac{\ln K_n}{mn\ln 2}=S_\infty .
+\]
+
+For every $\epsilon>0$, some $n_0$ works simultaneously for all $n\ge n_0$, all $p\in[0,q]$, and all admissible finite purifications. With $T$ the transcript and $E$ the side register, the output obeys
+\[
+\tfrac12\|\rho_{K_AK_BTE}-\tau_{K_AK_B}\otimes\rho_{TE}\|_1<\epsilon,\qquad
+\tau_{K_AK_B}=\frac1{K_n}\sum_{k=0}^{K_n-1}|k,k\rangle\langle k,k|.
+\]
+
+The marginal $\rho_{TE}$ is the one actually produced. Register order is immaterial. All logarithms below are natural unless the base is indicated.
+
+The sequence can be chosen with the following additional structure. For every $n\ge1$, one binary Hankel matrix with $k+l\le n$ rows and $n$ columns assigns Alice’s $k$ key bits and $l$ public bin bits. Given these dimensions, at most $2n-1$ bits specify its entries. For all sufficiently large $n$ it is surjective. With $U$ the public mask and $\ell$ the bin, every triple then satisfies
+\[
+\Pr(K_A=i,\ell=j,U=u')=2^{-(k+l+mn)}.
+\]
+This exact equality concerns the classical marginal after summing over Bob’s key and tracing out the side register. Agreement and independence from the quantum register have the asymptotic guarantee above. The code selection is existential.
+
+\section{A private four-branch encoder}
+
+A block contains $m$ sifted bits. Alice samples a fair logical bit $V$ with fresh private coins, independently of the source. To generate the private word for $V=0$, use the following distribution. For $V=1$, reverse all four bias signs and keep their probabilities.
+
+\begin{center}\small
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.26}
+\begin{tabular}{@{}lcc@{}}
+\hline
+\textbf{Branch} & \textbf{Bias $t$} & \textbf{Probability}\\
+\hline
+Small positive & $210/4096$ & $(21/32)2^{-52}$\\
+Large positive & $581/4096$ & $(21/32)(1-2^{-52})$\\
+Large negative & $-581/4096$ & $(11/32)(1-2^{-52})$\\
+Small negative & $-210/4096$ & $(11/32)2^{-52}$\\
+\hline
+\end{tabular}
+\end{center}
+
+Denote the listed probabilities by $\mathbf w=(w_\alpha)_{\alpha=1}^4$. Choose the branch \textbf{once per block}. Given $t$, draw the private bits $X_i$ independently with $\Pr(X_i=0\mid t)=(1+t)/2$. Thus the conditional probability of a private word $x$ is
+\[
+P_v(x)=\sum_{\alpha=1}^4 w_\alpha
+\prod_{i=1}^m \frac{1+(-1)^{x_i+v}t_\alpha}{2}.
+\]
+
+Averaging the site marginal before taking a product would change this distribution. For example, distinct sites have conditional sign covariance $\operatorname{Var}(t\mid V)>0$. All branches are retained.
+
+\subsection*{Forward messages}
+
+Let $Z$ and $Y_{\rm raw}$ denote the strings produced by ideal computational-basis measurements on the two source registers. Alice transmits $U=Z\oplus X$. Bob forms $Y=Y_{\rm raw}\oplus U$. Both operations extend sitewise across independent private blocks. Neither the branch index nor $X$ is disclosed separately.
+
+For $n$ blocks fix an agreed map $h_n$ from logical strings to pairs $(k,\ell)$ of a key and a public label. Alice retains $k$ and announces $\ell$. The public transcript is $(U,\ell)$. Bob estimates the key from $(Y,\ell)$, using the rule in Section 14. All messages flow from Alice to Bob. The map is chosen in the proof before the source realization.
+
+The inner law is explicit. Sections 12–14 prove the existence of the maps $h_n$.
+
+\section{A common reference for all joint laws}
+
+Given the input $x$, Bob sees $Y=x\oplus D^m$, with independent bit errors of probability $q$. This follows directly from the diagonal of the Bell mixture. The raw word $Z$ is uniform. Consequently the mask $U$ is uniform independently of $X,V$ and of the outer labels, although it must still be retained in the quantum secrecy comparison.
+
+\subsection*{A reference phase ensemble}
+
+Define a normalized reference vector on one qubit and its block version by
+\[
+|\phi_x\rangle=\sqrt{1-q}|0\rangle+(-1)^x\sqrt q|1\rangle,\qquad
+|\phi_{x^m}\rangle=\bigotimes_{i=1}^m|\phi_{x_i}\rangle .
+\]
+
+For each $p$ use the diagonal operators $L_d|f\rangle=\sqrt{\Pr_p(D=d\mid F=f)}|f\rangle$. The denominator in the conditional probability is strictly positive for both values of $f$. The channel
+\[
+\mathcal L_p(A)=\sum_d |d\rangle\langle d|\otimes L_d A L_d^*
+\]
+preserves trace because $\sum_d L_d^*L_d=I$. In the canonical purification, tracing out Bob after a raw outcome $z$ leaves orthogonal blocks indexed by $d$. Within a block the amplitudes have phases $(-1)^{fz}$. Multiplication by $(-1)^{fu}$ replaces that phase by $(-1)^{fx}$ since $z=x\oplus u$.
+
+It follows that each corrected transcript block is the corresponding reference block passed through $\mathcal L_p^{\otimes N}$ with the uniform mask factor $2^{-N}$. The equality holds for subnormalized weights, hence also for their signed differences in the security comparison. Conjugation conditioned on the public mask preserves trace norm. Trace-preserving positive maps contract the trace norm of Hermitian differences by the positive and negative parts decomposition.
+
+\subsection*{What transfers}
+
+Bob’s error calculation and the secrecy calculation require only the respective marginals. The two operators need not give a joint simulation of Bob and the side register. The actual joint state is treated separately in Section 15. The reference is independent of $p$, so a fixed code with a reference error guarantee gives the same bound throughout $[0,q]$.
+
+This transfer uses the mask and instrument in Titov’s construction~\hyperlink{ref7}{[7]}. The formal identities are \lean{CodeForward.\allowbreak{}publicState} and \lean{CommonCode.\allowbreak{}transfer}. The arbitrary-purification step uses the equality of amplitude Gram matrices.
+
+\section{Working back from a positive rate}
+
+Let $b=I(V;Y)$ be Bob’s classical mutual information and let $\rho_v$ be the mean reference state given $V=v$. Write $S(A)=-\operatorname{tr}(A\ln A)$ with $0\ln 0=0$, including for subnormalized positive matrices. Put
+\[
+\bar\rho=\frac{\rho_0+\rho_1}{2},\quad
+u=S(\bar\rho),\quad w=\frac{S(\rho_0)+S(\rho_1)}2,\quad \chi=u-w.
+\]
+
+The sufficient strict inequality is $b-\chi>ma_0\ln 2$. It is the classical receiver specialization of the achievable information difference in Devetak and Winter~\hyperlink{ref8}{[8]}. We prove the required coding implication directly for the ensemble here.
+
+\subsection*{A count statistic for the receiver}
+
+For branch $\alpha$, let $\theta_\alpha=(1-(1-2q)t_\alpha)/2$. Given $V=0$ the probability of observing Hamming weight $k$ is
+\[
+f_k=\binom mk\sum_\alpha w_\alpha\theta_\alpha^k(1-\theta_\alpha)^{m-k}.
+\]
+
+Given $V=1$ the law is $f_{m-k}$. Within a weight class the conditional law is uniform for either letter. The class size cancels in the information difference. With $\eta(x)=-x\ln x$ we obtain
+\[
+b=\sum_{k=0}^{m}\left[\eta\!\left(\frac{f_k+f_{m-k}}2\right)-\eta(f_k)\right].
+\]
+
+\subsection*{A parity reflection for the quantum term}
+
+For a signed bias $t$, the one-site mean and the first conditional state are
+\[
+R_t=\begin{pmatrix}1-q&t\sqrt{q(1-q)}\\t\sqrt{q(1-q)}&q\end{pmatrix},
+\qquad \rho_0=\sum_\alpha w_\alpha R_{t_\alpha}^{\otimes m}.
+\]
+
+Set $\Pi_{ff}=(-1)^{|f|}$ on phase words. Then $\rho_1=\Pi\rho_0 \Pi^*$ and $\chi=S((\rho_0+\Pi\rho_0 \Pi^*)/2)-S(\rho_0)$. The midpoint removes entries joining opposite parities. The different $R_t$ need not commute. The reduction in Section 6 preserves their product order.
+
+The $8{,}193$ scalar terms for $b$ are manageable. The difficulty is the difference of two entropies on a space of dimension $2^{8192}$.
+
+\section{An ordered-product Schur reduction}
+
+Let $\Gamma_s(A)$ denote the action of a real $2\times2$ matrix on the symmetric tensors of degree $s$, expressed in the orthonormal weight basis. Its dimension is $s+1$. For $0\le j\le\lfloor m/2\rfloor$ define
+\[
+s_j=m-2j,\qquad d_j=\binom mj-\binom m{j-1},\qquad
+\pi_j(A)=(\det A)^j\Gamma_{s_j}(A),
+\]
+where $\binom m{-1}=0$. The computation uses both the symmetric power and the determinant factor. Dropping the latter would give the wrong sector weights and traces.
+
+\subsection*{Lemma 2. Transfer of the trace moments}
+
+For a finite family of real positive semidefinite qubit matrices $A_i$ with nonnegative weights $w_i$, put $M=\sum_iw_i A_i^{\otimes m}$ and $B_j=\sum_iw_i\pi_j(A_i)$. Then, for every integer $k\ge1$,
+\[
+\operatorname{tr} M^k=\sum_j d_j\operatorname{tr} B_j^k,\qquad
+S(M)=\sum_j d_j S(B_j).
+\]
+
+\textbf{Proof.} For every real two-by-two matrix $A$, $T_s=\operatorname{tr}\Gamma_s(A)$ has initial values $1,\operatorname{tr} A$ and recurrence $T_{s+2}=(\operatorname{tr}A)T_{s+1}-(\det A)T_s$. One can verify this by taking the trace in the polynomial basis. Substituting the recurrence and using Pascal’s identity gives $(\operatorname{tr} A)^m=\sum_j d_j\operatorname{tr}\pi_j(A)$.
+
+Apply the last identity with $A=A_{i_1}\cdots A_{i_k}$. Tensor powers and $\pi_j$ preserve multiplication, so summing over the ordered tuples with weights $w_{i_1}\cdots w_{i_k}$ gives the moment identity. No permutation of letters within a product is involved.
+
+Interpolate $\eta(x)=-x\ln x$ on the finite union of the spectra and zero, with the interpolating polynomial zero at zero. Its constant term vanishes. The positive-power equalities therefore imply the entropy formula even when eigenvalues vanish. This is the route through \lean{Character}, \lean{WordLift}, \lean{MomentTransfer} and \lean{FullSchur}.
+
+\subsection*{Folding the multiplicity}
+
+Set $U_j=d_jB_j$ for the first conditional. Its reflected partner is unitarily similar, and the midpoint has the same trace. Since $S(dB)=dS(B)-d\ln(d)\operatorname{tr}B$, the correction cancels in each entropy difference. Hence $\chi=\sum_j H_j(U_j)$, where $H_j(A)=S((A+\Pi_jA\Pi_j^*)/2)-S(A)$ and $\Pi_j e_k=(-1)^k e_k$ in the symmetric basis. The determinant factor contributes a sign that cancels under conjugation.
+
+\subsection*{An exact two-site example}
+
+Consider a separate illustration at $q=1/5$, with biases $\pm1/2$ and weights $3/4,1/4$. The one-site matrices are
+\[
+R_+=\frac15\begin{pmatrix}4&1\\1&1\end{pmatrix},\qquad
+R_-=\frac15\begin{pmatrix}4&-1\\-1&1\end{pmatrix}.
+\]
+
+They do not commute. For example, the upper-right entry of $R_+R_- - R_-R_+$ is $-6/25$. Set $A=(3 R_+^{\otimes 2}+R_-^{\otimes 2})/4$. Its partner $A'$ interchanges the two weights. Use the columns
+\[
+B=\big(e_{00},\ e_{01}+e_{10},\ e_{11},\ e_{01}-e_{10}\big).
+\]
+
+This basis is deliberately unnormalized to make every test integral. In the first three coordinates parity has signs $(+,-,+)$. On the fourth coordinate each tensor square acts by the same determinant $3/25$.
+
+\subsection*{One matrix for all three calculations}
+
+Write $A_1=A$, $A_{-1}=A'$ and $A_0=(A+A')/2$. Direct multiplication gives
+\[
+50 A_s B = B \begin{pmatrix}
+32&8s&2&0\\
+4s&10&s&0\\
+2&2s&2&0\\
+0&0&0&6
+\end{pmatrix},\qquad s\in\{-1,0,1\}.
+\]
+
+The displayed representative need not be symmetric in this basis. Similarity preserves all trace moments. Moving from $s=1$ to $s=0$ removes just the odd couplings in the symmetric part. In particular
+\[
+\operatorname{tr} A^2=\frac{1240}{2500},\qquad
+\operatorname{tr} A_0^2=\frac{1172}{2500}.
+\]
+
+We use the purity difference $17/625$ only to illustrate this decomposition. The antisymmetric coordinate contributes $36/2500$ to each purity, which would be missing from a symmetric-power-only calculation.
+
+The standalone \lean{TwoSites.\allowbreak{}lean} checks the integer identities, a scaled inverse of $B$ and the trace calculations. The example uses a different noise probability. Section 7 returns to $q=67/500$ and the orthonormal symmetric basis.
+
+\section{Component frames and the Gram lift}
+
+The spectral frame depends on the signed bias. The columns of a single rotation suffice for one component, but the four sets of columns are generally not mutually orthogonal. We keep their overlaps explicitly.
+
+\subsection*{Eigenvalues and rotations}
+
+Let $a=1-2q$, $b_0=2\sqrt{q(1-q)}$ and $\ell_t=\sqrt{a^2+b_0^2t^2}$. Define
+\[
+p_t=\frac{1-\ell_t}{2},\quad c_t=\sqrt{\frac{\ell_t+a}{2\ell_t}},\quad
+s_t=\frac{b_0t}{2\ell_t c_t},\quad
+O_t=\begin{pmatrix} c_t&-s_t\\s_t&c_t\end{pmatrix}.
+\]
+
+Then $R_t=O_t\operatorname{diag}(1-p_t,p_t)O_t^*$. In the folded $j$th sector the eigenweight on basis index $k$, $0\le k\le s_j$, is
+\[
+\mu_{j,k}(t)=d_j(1-p_t)^{m-j-k}p_t^{j+k}.
+\]
+
+This follows by multiplying $(p_t(1-p_t))^j$ by the symmetric-power eigenvalue and $d_j$. Opposite signs have equal eigenweights. The frame change still depends on the sign.
+
+\subsection*{Positive truncation in each frame}
+
+Keep $753\le j\le1419$ and $0\le k<31$. Write $\bar{\mathbf w}_\alpha=(w_\alpha+w_{5-\alpha})/2$ with one-based indexing. For $a'\in\{\mathbf w,\bar{\mathbf w}\}$ let $U_j(a')=d_j\sum_\alpha a'_\alpha\pi_j(R_{t_\alpha})$ and let $C_j(a')$ have columns
+\[
+\sqrt{a'_\alpha\mu_{j,k}(t_\alpha)}\,\Gamma_{s_j}(O_{t_\alpha})e_k.
+\]
+
+The retained operator $A_j(a')=C_j(a')C_j(a')^*$ satisfies $0\le A_j(a')\le U_j(a')$ because discarded eigenmodes contribute only positive outer products. The Gram matrix $G_j(a')=C_j(a')^*C_j(a')$ has the same nonzero spectrum as $A_j(a')$, including multiplicities. Its size is $124\times124$.
+
+Each diagonal branch block is diagonal. A cross block uses the symmetric power of the relative rotation $O_{t_\alpha}^*O_{t_\beta}$. Reflection satisfies $\Gamma_{s_j}(O_{-t})e_k=(-1)^k\Pi_j\Gamma_{s_j}(O_t)e_k$. Hence
+\[
+A_j(\bar{\mathbf w})=\tfrac12(A_j(\mathbf w)+\Pi_j A_j(\mathbf w)\Pi_j^*).
+\]
+
+It is generally incorrect to average the two conditional Gram matrices entrywise before taking their entropy.
+
+The four frames turn the large sectors into a controlled family of finite matrices. The next estimate quantifies the effect of removing columns and entire sectors.
+
+\section{The information cost of discarded modes}
+
+The cut in Section 7 keeps the same modes for each pair of opposite biases. This matters because the logical bit changes only the mixing weights of the two signs. The magnitude law is common. We can charge discarded trace at the information of this randomized sign.
+
+\subsection*{Lemma 3. A bound for positive increments}
+
+Let $X,Y,P,Q$ be positive semidefinite matrices of the same finite size. Let $\alpha,\beta>0$ sum to one. Set
+\[
+C_+=\alpha X+\beta Y,\qquad C_-=\beta X+\alpha Y,\qquad
+c=\alpha\ln(2\alpha)+\beta\ln(2\beta).
+\]
+For $\mathcal I(X,Y)=S((X+Y)/2)-[S(C_+)+S(C_-)]/2$, one has
+\[
+\mathcal I(X+P,Y+Q)-\mathcal I(X,Y)
+   \le \tfrac c2\operatorname{tr}(P+Q).
+\]
+
+\textbf{Proof.} For fixed $P$, the function $F_P(Z)=S(Z+P)-S(Z)$ is convex. This follows also from the two-block functional of Jenčová and Ruskai~\hyperlink{ref25}{[25]}. Here is the log-determinant proof used for the real matrices in the certificate. For $A=tI+Z$ with $t>0$ and $P=D^*D$,
+\[
+\ln\det(A+P)-\ln\det A
+=-\ln\det\!\big(I-D(A+P)^{-1}D^*\big).
+\]
+The matrix in parentheses equals $(I+DA^{-1}D^*)^{-1}$ and is positive definite. It is concave in $A$ by operator convexity of inversion. Monotonicity and concavity of $\ln\det$ therefore give convexity of the difference~\hyperlink{ref26}{[26]}. Integrate in $t$ from $0$ to $T$ and subtract $(\ln T+1)\operatorname{tr}P$. The scalar formula
+\[
+\int_0^T\ln(1+x/t)\,dt-x(\ln T+1)
+ =\eta(x)+(T+x)\ln(1+x/T)-x
+\]
+has remainder in $[0,x^2/T]$ for $x\ge0$. Applying it to both spectra gives $F_P$ in the limit, including at singular inputs.
+
+Put $U_+=C_+/\alpha$ and $U_-=C_-/\beta$. Then $\alpha U_++\beta U_-=X+Y$. Expanding $S(rZ)=rS(Z)-r\ln r\,\operatorname{tr}Z$ gives
+\[
+2[\mathcal I(X+P,Y)-\mathcal I(X,Y)]
+=c\operatorname{tr}P-\big[\alpha F_P(U_+)+\beta F_P(U_-)-F_P(X+Y)\big].
+\]
+
+Convexity makes the bracket nonnegative. Exchange the two coordinates, apply the same bound to $Q$ at $(Y,X+P)$ and add the inequalities. $\square$
+
+\subsection*{Pairing the retained and omitted operators}
+
+In sector $j$ form the positive-bias mixture with probabilities $2^{-52}$ and $1-2^{-52}$ for the two magnitudes, including multiplicity $d_j$ once. Write $X_j$ for its retained part and $P_j$ for its omitted part, taking $X_j=0$ outside $J=\{753,\ldots,1419\}$. Reflection gives $Y_j=\Pi_jX_j\Pi_j^*$ and $Q_j=\Pi_jP_j\Pi_j^*$ for the negative signs.
+
+With $\alpha=21/32$ and $\beta=11/32$, the retained $C_+$ is exactly $A_j(\mathbf w)$ and $C_-$ is its reflection. Their midpoint is $A_j(\bar{\mathbf w})$. This identity holds before passage to Gram matrices. Since the two omitted traces agree and $\sum_j\operatorname{tr}(X_j+P_j)=1$, Lemma 3 gives
+\[
+\begin{aligned}
+T_*&=\sum_{j\in J}\operatorname{tr}G_j(\mathbf w)=\sum_j\operatorname{tr}X_j,\\
+Q_*&=\sum_{j\in J}\big[S(G_j(\bar{\mathbf w}))-S(G_j(\mathbf w))\big],\\
+\chi&\le Q_*+c(1-T_*).
+\end{aligned}
+\]
+
+For $x,r>0$ apply $\ln y\le y-1$ to $r$ and $x/r^{160}$. This gives $\ln x\le160(r-1)+x/r^{160}-1$. Using $r=100169/100000$ at $x=21/16$ and $r=39907/40000$ at $x=11/16$ gives strict upper bounds $0.2722$ and $-0.3742$, respectively. Their weighted average is $1/20$, so $c<1/20$.
+
+A second, coarser bound is $\chi\le Q_*+(1-T_*)\ln2$. To recover it, take $(\alpha,\beta)=(1,0)$ by continuity in Lemma 3. Use the retained conditional matrix and its reflection as $X,Y$, and the corresponding discarded parts as $P,Q$. This argument requires only reflection of the conditional law. The sharper estimate uses reflection for each magnitude separately.
+
+\section{Certifying a near-diagonal basis}
+
+The proposed bases are untrusted integers. Exact row tests suffice to certify both their near-orthogonality and the residual entropy error. No eigenvalue returned by a numerical eigensolver is assumed correct.
+
+\subsection*{A row inequality that survives small diagonal entries}
+
+Let $A\ge0$ have trace at most one and spectral decomposition $V\operatorname{diag}(\lambda)V^*$. For row $i$ take $r\ge0$ and let $d=A_{ii}$, $r^2=\sum_{j\ne i}|A_{ij}|^2$ and $g=(\eta(A))_{ii}$. The probability weights $s_k=|V_{ik}|^2$ give mean $d$ and variance $r^2$ to the list $\lambda_k$. Concavity gives $g\le\eta(d)$. For $d>0$, Jensen’s inequality with weights $s_k\lambda_k/d$ on $\lambda_k>0$ gives
+\[
+\eta(d)-g\le d\ln(1+r^2/d^2)\le\min\{r,r^2/d\}.
+\]
+
+Indeed $\sum s_k\lambda_k^2=d^2+r^2$, and $\ln(1+z^2)\le z$ for $z\ge0$. If $d=0$ the row vanishes. The linear alternative avoids a spurious large charge when $d$ is small.
+
+\subsection*{Correcting an approximate isometry}
+
+For a square integer proposal $P$ at precision $s$, set $V=P/2^s$. Every row of $P^*P-2^{2s}I$ must have absolute sum at most $2^{2s-42}$. Thus every eigenvalue $t$ of $V^*V$ satisfies $|t-1|\le2^{-42}$. Set $Q=V(3I-V^*V)/2$. The exact identity
+\[
+1-t\big((3-t)/2\big)^2=(t-1)^2(4-t)/4
+\]
+puts $Q^*Q$ and $QQ^*$ between $(1-2^{-84})I$ and $I$. In particular the congruence $A\mapsto Q^*AQ$ cannot increase trace. Its entropy changes by at most $2^{-84}(\dim A/131072+11\operatorname{tr}A)$. This is \lean{PolarEntropy.\allowbreak{}estimate}. Section 11 aggregates this bound.
+
+To see the entropy bound, let $e_i$ diagonalize $A$ with eigenvalues $x_i$, and put $r_i=\|Q^* e_i\|^2$. Then $1-2^{-84}\le r_i\le1$. For an eigenbasis $(f_l)$ of $Q^*AQ$, the weights $|\langle e_i,Qf_l\rangle|^2$ have column sums at most one and row sums $r_i$. Apply concavity in each column, padding with zero. In the reverse direction, $\sqrt A QQ^*\sqrt A$ has the same eigenvalues as $Q^*AQ$ and diagonal $r_i x_i$ in the first basis. Hence
+\[
+\sum_i r_i\eta(x_i)\le S(Q^*AQ)\le\sum_i\eta(r_i x_i).
+\]
+
+Use $\eta(rx)=r\eta(x)+x\eta(r)$ and $\eta(r)\le1-r$. The two errors are bounded by $2^{-84}S(A)$ and $2^{-84}\operatorname{tr}A$. The tangent at $2^{-17}$ gives $\eta(x)\le2^{-17}+11x$, as required.
+
+Use three proposals at precisions $60,86,86$ for each law and sector. Proposal quality influences the residual charge through $r$. A passing isometry test by itself would give no useful near-diagonality guarantee.
+
+\section{Exact interval and integer arithmetic}
+
+The real Gram matrices are defined by the physical parameters. We now explain how their entries and the congruences are tied to the integer calculations.
+
+\subsection*{Entries between moving frames}
+
+For $s=m-2j$ and relative rotation $(C,S)$, the matrix element of $\Gamma_s$ between indices $i,k$ is
+\[
+\sqrt{\frac{\binom sk}{\binom si}}\!
+\sum_{\ell=\max(0,i+k-s)}^{\min(i,k)}
+(-1)^{k-\ell}\binom{s-k}{i-\ell}\binom k\ell
+C^{s-i-k+2\ell}S^{i+k-2\ell}.
+\]
+
+Multiply by the two column amplitudes from Section 7. Write each weight as $d_j(1-p_t)^m r_t^{j+k}$ with $r_t=p_t/(1-p_t)$. For fixed $t$ the leading weight advances by $r_t d_{j+1}/d_j$. The remaining index advances by $r_t$. The leading recurrence uses 2,080 fractional bits. Rotation and final entry enclosures use 448 fractional bits, with signed bounds directed outwards.
+
+For enclosure endpoints $L,U$ in units of $2^{-448}$ take $g=\lfloor(L+U+2^{304})/2^{305}\rfloor$. An integer is accepted only when the entire entry enclosure lies inside $[(g-1)2^{-144},(g+1)2^{-144}]$, and the witness equals the prescribed rounded value. Per law and sector the diagonal branch blocks contribute 124 entries and the six cross blocks contribute $6\cdot31^2$. Symmetry fixes the other entries.
+
+\subsection*{Rounding during the three congruences}
+
+Start with the accepted integers at scale $2^{144}$. At precision $s$, the unscaled corrected matrix is $P(3\cdot2^{2s}I-P^*P)$, whose denominator is $2^{3s+1}$. Form the integer congruence and divide downwards by $2^{6s+2}$ after each of the first two passes, even for negative entries. The last pass remains an integer at scale $2^{662}$. Form the off-diagonal sum of squares at full precision. The conversion of the diagonal and residual norm to ticks uses division by $2^{542}$.
+
+For the original error and the two floors, each error matrix is transported through a product of later contractions. If all entries are bounded by $\epsilon$, each transported entry is bounded by $124\epsilon$ by column Cauchy–Schwarz. The final row error in Euclidean norm is at most $3\cdot124^2\,2^{-144}<2^{-120}$, using a conservative row bound.
+
+The rounded intermediates need not be positive. The entropy argument applies to the exact positive congruences.
+
+\subsection*{Logarithms on a bounded interval}
+
+For $1\le z\le2$ put $t=(z-1)/(z+1)\le1/3$. Double the sum of $t^{2i+1}/(2i+1)$ for $0\le i<54$. At scale $F=2^{168}$ round $t$, its square, subsequent power products and divisions downward. The odd-power error is at most $1+4i$ units by induction. Each term costs at most 214 units and the doubled tail costs at most one by a geometric sum. The log error is at most $23113/F$. In Section 11 this costs at most $121\cdot23113\cdot2^{120}/F<1$ tick, plus one for the final floor.
+
+\section{The strict numerical margin}
+
+Use $H=2^{120}$ ticks per nat. Write $M$ for the sum of squares of the final off-diagonal integers in a row. For diagonal integer $x$, form
+\[
+y=\min\{H,\max\{0,\lfloor x/2^{542}\rfloor\}\},\quad
+R=\left\lfloor\frac{\lfloor\sqrt M\rfloor+1}{2^{542}}\right\rfloor+2.
+\]
+
+The true diagonal is at least $(y-1)/H$ and the off-diagonal norm is at most $R/H$. Charge $R$ ticks if $y\le1$ and otherwise $\min\{R,\lceil R^2/(y-1)\rceil\}$. This rounds the two alternatives of Section 9 safely, including near zero.
+
+For $y>0$ set $h=\lfloor\log_2y\rfloor$. Compute $y[(120-h)\ln2-\ln(y/2^h)]$ in ticks. At $y=0$ return zero. Clipping gives $|d-y/H|\le2/H$. The entropy modulus costs at most $H\eta(2/H)=238\ln2<166$ ticks. Section 10 gives two further ticks, so 300 suffice. Add 300 for an upper score. For a lower score subtract 300 and the residual charge. For Bob apply the scalar rule to the floors of $H f_k$ and $H(f_k+f_{m-k})/2$.
+
+\subsection*{Certificate ledger}
+
+\begin{center}\small
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.26}
+\begin{tabular}{@{}p{.49\linewidth}r@{}}
+\hline
+\textbf{Quantity} & \textbf{Integer value}\\
+\hline
+Raw receiver score & \lean{66003650275307088019677176945027348}\\
+$B$, receiver after $600\cdot8193$ ticks & \lean{66003650275307088019677176940111548}\\
+$U$, midpoint upper minus conditional lower & \lean{66003650275307088019658281879108989}\\
+$C$, aggregate polar allowance & \lean{4947802324992}\\
+$M_0$, upper bound on $H(1-T_*)$ & \lean{43374069984}\\
+\hline
+\end{tabular}
+\end{center}
+
+For each law the sum of the dimensions is $667\cdot124=82708<131072$ and the total trace is at most one. Section 9 therefore costs at most $12\cdot2^{-84}$ nats per pass per law. Six passes give $C=6\cdot12\cdot2^{36}$ ticks. The mass recurrence gives an integer $L_*$ with $2^{448}T_*\ge L_*\ge 2^{448}-M_0 2^{328}$. Thus $Hb\ge B$, $HQ_*\le U+C$ and $H(1-T_*)\le M_0$.
+
+With $a_0=184389/10^{32}$ and $\lambda=0.6931471808>\ln2$, the two bounds in Section 8 yield the following strict comparisons for the same margin $D_*=H(b-\chi-ma_0\ln2)$.
+\[
+\begin{aligned}
+D_* &> B-U-C-(M_0+Hma_0)\lambda &&>57\,349\,493,\\
+D_* &> B-U-C-M_0/20-Hma_0\lambda &&>27\,953\,260\,323.
+\end{aligned}
+\]
+The smaller bound already gives $b-\chi>ma_0\ln2$. The improvement in the second line comes entirely from the treatment of missing trace. Both comparisons use the same encoder and the same retained matrices.
+
+\section{Typical spectra without a common basis}
+
+We give a direct coding proof for the reflected ensemble. It is enough to work on the fixed reference marginal and the corrected receiver channel. For the conditional and average typical projectors we follow Devetak and Winter~\hyperlink{ref8}{[8]}, Appendix C, proof of Proposition 4, pp. 12–13.
+
+For a logical string $v\in\{0,1\}^n$, let $A_v=\bigotimes_i\rho_{v_i}$. Write $|\mathcal V_n|=2^n$ for the number of words. The average over $v$ is $\bar\rho^{\otimes n}$. Fix $\delta>0$ and define
+\[
+d_*=\exp(n(u+\delta)),\qquad t_*=\exp(-n(w-\delta)).
+\]
+
+\subsection*{Lemma 4. Uniform conditional truncation}
+
+There is a constant $T_0\ge0$, depending only on $m,\delta$, such that for each $n\ge1$ a projector $P$ and matrices $B_v$ satisfy
+\[
+\operatorname{tr}P\le d_*,\qquad 0\le B_v\le A_v,\qquad B_v\le t_* I ,
+\]
+\[
+\operatorname{tr}(A_v-B_v)\le T_0/n,\qquad
+|\mathcal V_n|^{-1}\sum_v\operatorname{tr}((I-P)A_v)\le T_0/n .
+\]
+
+\textbf{Proof.} For an eigenvalue list $(s_i)$ of a density matrix, sample an index with probabilities $s_i$ and set $L_i=-\ln s_i$ on positive entries. Assign any finite value at zero. The mean is the entropy and the variance is finite. The product eigenvalues are products of the one-block eigenvalues. Chebyshev’s inequality bounds a deviation of the mean log weight by $\delta$ with probability at most $\operatorname{Var}(L)/(n\delta^2)$.
+
+For either entropy $h\in\{u,w\}$, keep only positive product eigenvalues $\lambda$ satisfying
+\[
+|-\ln\lambda-nh|<n\delta .
+\]
+
+For $h=u$, the retained eigenvalues are at least $\exp(-n(u+\delta))$, so the projection $P$ has rank at most $d_*$. Linearity gives the average loss from this projection. For $h=w$, the retained part $B_v$ has eigenvalues at most $t_*$. Parity conjugation gives exactly the same eigenvalue list for every letter, so one variance bound works for every word. Take the larger of the two constants.
+
+\subsection*{A trace-norm estimate}
+
+Put $r_0=T_0/n$. The mean trace norm of $A_v-PB_vP$ is at most $r_0+2\sqrt{r_0}$. Indeed, first replace $A_v$ by $B_v$, paying its trace deficit. For $B=B_v$ split $B-PBP=(I-P)B+PB(I-P)$ and apply Hilbert–Schmidt Cauchy–Schwarz through $\sqrt B$. Both terms are bounded by $\sqrt{\operatorname{tr}((I-P)A_v)}$. Average by concavity. No commutation between $P$ and $B_v$ is required.
+
+\section{Two collision identities for one matrix}
+
+Let $h$ assign each word $v\in\mathcal V_n$ a pair of labels in $[K]\times[L]$, where $[K]=\{0,\ldots,K-1\}$. Average over a finite nonempty family of assignments, giving equal weight to its indices. We use two identities for distinct $v,w$,
+\[
+\Pr_h(h(v)=h(w))=\frac1{KL},\qquad
+\Pr_h(h(v)_2=h(w)_2)=\frac1L .
+\]
+The family of all functions has these properties. A much smaller family will suffice.
+
+For $a=(k,\ell)$ and $z=(k',\ell')$, define
+\[
+\xi_a(z)=\mathbf1_{\ell'=\ell}\big(\mathbf1_{k'=k}-1/K\big).
+\]
+
+At each $z$ we have $\sum_a|\xi_a(z)|\le2$ and $\sum_a\xi_a(z)^2=1-1/K\le1$. The centered reference block for a family $F$ is
+\[
+X_a(F)=|\mathcal V_n|^{-1}\sum_v \xi_a(h(v))F_v .
+\]
+
+The reference secrecy distance for a fixed function is exactly $\frac12\sum_a\|X_a(A)\|_1$. Indeed the subtracted term is the actual public-bin marginal divided by $K$. The public bin probabilities need not be uniform. Centering the key separately in each public bin retains this dependence.
+
+\subsection*{Lemma 5. The aggregate second moment}
+
+Sum over labels before taking the expectation. Expanding the two key indicators within each bin gives
+\[
+\sum_a\xi_a(z)\xi_a(z')=\mathbf1_{z=z'}-\tfrac1K\mathbf1_{z_2=z'_2}.
+\]
+At $z=h(v)$ and $z'=h(w)$ the expected right side is zero when $v\ne w$ and $1-1/K$ otherwise. The identities suffice even when $h(0)$ always equals zero. Expanding $\operatorname{tr}(X_a(B)^2)$ in the original matrix order yields
+\[
+\mathbb E_h\sum_a\operatorname{tr}(X_a(B)^2)
+=\frac{1-1/K}{|\mathcal V_n|^2}\sum_v\operatorname{tr}(B_v^2)
+\le \frac{t_*}{|\mathcal V_n|},
+\]
+since $\operatorname{tr}(B_v^2)\le t_*\operatorname{tr}B_v\le t_*$.
+
+For Hermitian $X$, $\|PXP\|_1\le\sqrt{\operatorname{tr}P\cdot\operatorname{tr}(X^2)}$. Apply Cauchy–Schwarz first to the $KL$ labels and then to the function ensemble. This gives an expected sum of compressed norms at most $\sqrt{KLd_*t_*/|\mathcal V_n|}$.
+
+The remaining difference is bounded by the triangle inequality and $\sum_a|\xi_a(z)|\le2$. The factor two cancels the one-half in the distance. Section 12 now gives the reference secrecy bound
+\[
+\mathbb E_h\, e_{\rm sec}(h)
+\le r_0+2\sqrt{r_0}+\tfrac12\sqrt{KLd_*t_*/|\mathcal V_n|}.
+\]
+
+The second moment is \lean{CompactMoment.\allowbreak{}secondMoment}. For the rank and second-moment method in privacy amplification see Renner and König~\hyperlink{ref9}{[9]}, Lemmas 4.4–4.7.
+
+\subsection*{A single Hankel matrix}
+
+Let $K=2^k$, $L=2^l$ and set $s=k+l$. For the moment take $n+s$ binary coefficients $a$. Zero-based indexing gives
+\[
+(T_a v)_j=\sum_{i=0}^{n-1} a_{i+j}v_i\pmod 2,\qquad 0\le j<s.
+\]
+
+The first $k$ coordinates are the key and the remaining $l$ the bin. Fixed bijections convert the two binary vectors to finite label types. The matrix is Hankel. Reversing the order of its columns makes it Toeplitz. The row and column conventions do not affect collision probabilities.
+
+\subsection*{A triangular shift argument}
+
+Fix $v\ne w$ and let $i_*$ be their last differing coordinate. For each required output shift $g$, choose a coefficient shift $b$ with $T_b(v-w)=g$. Starting with zero coefficients, correct coordinates $j=0,\ldots,s-1$ in order. Changing $b_{i_*+j}$ changes coordinate $j$ by the amount chosen. In an earlier row $r<j$, the affected input index would be $i_*+j-r>i_*$. Either this index is absent or the two words agree there. Previous corrections are preserved.
+
+For uniform $a$, translating it by $b$ is a permutation. Thus $T_a(v-w)$ has a translation-invariant distribution on the finite output group, hence the uniform distribution. Equality on all bits has probability $2^{-s}$, and equality on the bin has probability $2^{-l}$. This proves both collision identities.
+
+\subsection*{Compression of the coefficient list}
+
+For $n,s>0$, the last of $n+s$ coordinates is never used. Each of the first $n+s-1$ coordinates occurs in some matrix entry, and unit inputs recover every such entry. There are exactly $2^{n+s-1}$ distinct assignment maps.
+
+The formal averaging uses the padded list. After selecting a map, remove the unused coordinate using \lean{HankelSplit.\allowbreak{}discard}. The resulting function is identical on every word. No probabilistic assumption on the shortened list is needed. Empty words and empty outputs are permitted, with an empty sum interpreted as zero.
+
+Toeplitz hashing and the variation in rank are established features of this family~\hyperlink{ref27}{[27]}. For privacy amplification with short seeds and for coding through information reconciliation and privacy amplification see~\hyperlink{ref28}{[28]},~\hyperlink{ref29}{[29]}. Here a single fixed map produces both labels. The description length excludes the dimensions and decoding rule. The protocol requires no extra message specifying a fresh matrix.
+
+\section{Decoding and fixing one sequence}
+
+Write $W_B(y\mid v)$ for the corrected output law at length $n$ and $\bar W_B(y)$ for its average over the $2^n$ logical words. Both laws have full support here. Given $y$, retain as plausible every $v$ with
+\[
+W_B(y\mid v)\ge e^{n(b-\delta)}\bar W_B(y).
+\]
+
+Among those words assigned to the received bin $\ell$, Bob takes the least key label present. If the list is empty he outputs label zero. Labels in this rule are numbered from zero.
+
+\newpage
+\subsection*{Lemma 6. Reliability under random assignment}
+
+The expected disagreement probability satisfies
+\[
+\mathbb E_h\,e_{\rm rec}(h)\le R_0/n+2^ne^{-n(b-\delta)}/L
+\]
+for a finite $R_0$ independent of $n,K,L$. Indeed the log likelihood ratio of the transmitted word is a sum of independent one-block scores of mean $b$ and finite variance. Chebyshev’s inequality bounds failure of the test by the first term, with $R_0$ equal to the variance divided by $\delta^2$.
+
+For each $y$, summing the test over the plausible words bounds their number by $2^ne^{-n(b-\delta)}$. Conditional on the transmitted word and output, each distinct competitor has the same public label as the transmitted word with probability $1/L$. The union bound gives the second term, even if several competitors share a key.
+
+\subsection*{Choosing the two widths}
+
+Use the strict information inequality from Section 11 to fix the test tolerance and the two exponents.
+
+\[
+\delta=\frac{b-\chi-ma_0\ln 2}{6}>0,\qquad
+r=ma_0\ln 2+\delta,\qquad g=\ln 2-b+2\delta.
+\]
+
+The quantity $g$ is positive since $b\le\ln 2$. Define
+\[
+k=\left\lfloor\frac{nr}{\ln 2}\right\rfloor,\qquad
+l=\left\lceil\frac{ng}{\ln 2}\right\rceil,\qquad K=2^k,\quad L=2^l.
+\]
+
+\subsection*{A width bound for every length}
+
+We need $r+g\le\ln 2$. In fact $r+g=\ln 2-\chi-3\delta$. To prove $\chi\ge0$, diagonalize the midpoint of the two conditional matrices. In this basis each matrix has diagonal entropy at least its spectral entropy, by scalar concavity applied to the squared entries of its change of basis. Scalar concavity applied once again, now to each pair of diagonal entries, shows that the midpoint entropy is at least the mean of the two original entropies.
+
+It follows that $k+l<n+1$. As the widths are integers, $k+l\le n$. For positive $n$, the short representation from Section 13 uses at most $2n-1$ bits. These steps are \lean{HankelEntropy.\allowbreak{}midpoint} and \lean{HankelScale.\allowbreak{}widths}.
+
+\subsection*{The error bounds survive rounding}
+
+Since $K\le e^{nr}$ and $e^{ng}\le L\le2e^{ng}$, the public collision term is at most $e^{-n\delta}$. The term under the secrecy square root satisfies
+\[
+J_n=\frac{KL}{2^n}e^{n(\chi+2\delta)}
+\le2e^{-n\delta}.
+\]
+
+Thus $KL/2^n\le J_n\to0$. Writing $K_n=K$ and $L_n=L$, the public alphabet has size $2^{mn+l}$. Since $k+l\le n$, its natural log is bounded by $n(m+1)\ln 2$. The gross rate $k/(mn)$ converges to $S_\infty=r/(m\ln 2)>a_0$.
+
+\subsection*{Selecting a map with exactly uniform classical labels}
+
+For uniform input $V$ on the logical words and a fixed matrix let $\nu(y)$ be the distribution of $T_aV$ on $\mathbb F_2^{k+l}$. The conversion to label pairs is bijective. Define the penalty
+\[
+D(a)=KL\,\nu(0)-1.
+\]
+
+\subsection*{A gap in possible penalties}
+
+Every attained output has probability $\nu(0)$. Indeed, adding any preimage of that output to $V$ gives a permutation carrying the zero fiber to the required fiber. Consequently $\nu(y)\le \nu(0)$ for every $y$, so $D(a)\ge0$.
+
+If some vector $z$ is absent, $y$ and $z-y$ cannot both be attained. Otherwise their preimages would add to a preimage of $z$. Thus $\nu(y)+\nu(z-y)\le \nu(0)$ for every $y$. Summing over $y$ gives $2\le KL\,\nu(0)$. We conclude
+\[
+D(a)<1\quad\Longrightarrow\quad \nu(y)=1/(KL)\quad\text{for every }y .
+\]
+
+This discrete implication uses linearity before packing. The two collision identities alone would not justify it.
+
+For uniform matrix coefficients, the zero word always has zero image. Each nonzero word has zero image with probability $1/(KL)$ by Section 13. It follows that
+\[
+\mathbb E_a D(a)=KL\,\frac{1+(2^n-1)/(KL)}{2^n}-1
+=\frac{KL-1}{2^n}.
+\]
+
+For selection we use the upper bound $KL/2^n$ on this mean. For each length choose one assignment for which the sum of the reference secrecy error, the disagreement probability and $D(a)$ is at most its ensemble mean. By Lemmas 5 and 6, for $n\ge1$ this sum is bounded by
+\[
+\frac{R_0+T_0}{n}+2\sqrt{T_0/n}+e^{-n\delta}
++\tfrac12\sqrt{2e^{-n\delta}}+\frac{KL}{2^n}.
+\]
+Every term tends to zero. Because the three costs are nonnegative, eventually $D(a)<1$. The selected map is then surjective and the two labels are exactly uniform jointly. The selection uses only the common reference and receiver laws.
+
+\subsection*{Why linearity matters}
+
+For $n=3$, $k=l=1$, the short list $(a,b,c,d)$ gives the binary matrix
+$\left(\begin{smallmatrix}a&b&c\\ b&c&d\end{smallmatrix}\right)$. Among the 16 choices, 12 have penalty zero, three have penalty one and one has penalty three. The mean is $3/8$, as predicted.
+
+For $n=2$ take two independent uniform coefficients in $\mathbb Z_2\times\mathbb Z_3$ and sum those at the set bits of the word. The difference of distinct words contains an independent uniform coefficient with sign $\pm1$. Both collision identities hold. Yet the coefficients $(1,0),(0,1)$ give four equally likely outputs among six, with penalty $6/4-1=1/2$. The image here need not be a subgroup. The finite enumeration and the two moment calculations are checked with exact fractions in \lean{Cases.py}.
+
+\section{Returning to the joint state}
+
+We now verify the operational meaning of the bound. For the selected assignment put
+\[
+W_{k\ell}(x)=2^{-n}\sum_v\mathbf1_{h_n(v)=(k,\ell)}
+             \prod_{i=1}^n P_{v_i}(x_i),
+\]
+where $x_i$ is the private word for block $i$. Let $M_{z,y}$ denote the column of amplitudes at a raw outcome. With mask value $u'$ and decoded key $d$, the physical side block is
+\[
+R_{k\ell u'd}=\sum_{x,y} W_{k\ell}(x)\,
+\Pr(d\mid\ell,y)\,M_{x\oplus u',y\oplus u'}M_{x\oplus u',y\oplus u'}^* .
+\]
+
+Here $k$ indexes a key value, and $\ell$ indexes a public bin. The decoder is deterministic. The index $y$ denotes the corrected observation. The column outer product already includes the probability of the raw measurement. Summing $\operatorname{tr}R_{k\ell u'd}$ over all labels gives one. No independence between the two outputs has been assumed.
+
+\subsection*{Two keys and the actual public marginal}
+
+At each $(\ell,u')$ the ideal block equals $\mathbf1_{d=k}\sum_{i,j}R_{i\ell u'j}/K_n$. We use the intermediate state with agreeing keys from the proof of Portmann and Renner~\hyperlink{ref22}{[22]}, Theorem 4.1, pp. 25–26. Move each positive block with $d\ne k$ onto the block with $d=k$ at the same $k,\ell,u'$. Half the trace-norm cost is the disagreement probability. The remaining distance to the ideal is Alice’s secrecy distance, since copying the key onto the agreeing diagonal preserves this norm. The triangle inequality bounds the joint distance by the sum.
+
+The disagreement probability is exactly that of the corrected receiver law. For the canonical purification Section 4 bounds Alice’s distance by the reference distance, including the mask. Thus Section 14 bounds the joint distance uniformly in $p$.
+
+\subsection*{Independence of purifying basis and dimension}
+
+Every admissible amplitude matrix has the same Gram matrix as the canonical amplitude matrix for that $p$. After summing over Bob’s key, each signed secrecy block is $M H M^*$ for a fixed Hermitian coefficient matrix $H$ independent of the purification. Its nonzero eigenvalues, with multiplicity, agree with those of $H M^*M$ by the rectangular product identity. Only the Hermitian matrix $M H M^*$ needs a trace norm here. Its norm is the sum of the absolute eigenvalues, invariant even when ranks drop. This is the comparison in \lean{ComplexIndependent.\allowbreak{}actual}. The disagreement cost uses only the diagonal probabilities via \lean{ComplexJoint.\allowbreak{}mismatch\_eq}.
+
+Finally, summing $\operatorname{tr}R_{i j u'd}$ over $d$ gives the mass of the label pair $(i,j)$ multiplied by $2^{-mn}$. Indeed, the decoder probabilities sum to one and the raw word on Alice’s side is uniform independently of the private choices. Section 14 therefore gives $2^{-(mn+k+l)}$ for every triple at all sufficiently large lengths. This proves Theorem 1.
+
+\section{Scope of the formal proof}
+
+The joint conclusion with the structured assignment is
+\begin{center}\small\ttfamily
+StructuredSource.joint : StructuredSource.guarantee 8192 (184389 / 10 \textasciicircum{} 32)
+\end{center}
+The definition of \lean{guarantee} puts one protocol sequence and the limiting rate before every accuracy request. For each accuracy the eventual bound precedes the quantifiers over $p$, the side space and the complex amplitudes. The actual and ideal matrices are positive semidefinite and have trace one. The separate eventual assertion \lean{StructuredSource.\allowbreak{}labels} supplies the surjectivity and exact classical probabilities for this same sequence.
+
+\begin{center}\small
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.26}
+\begin{tabular}{@{}p{.355\linewidth}p{.61\linewidth}@{}}
+\hline
+\textbf{Formal expression} & \textbf{Mathematical meaning}\\
+\hline
+\raggedright \lean{Target.\allowbreak{}qerr} and \lean{ComplexBell.\allowbreak{}pair} & Both marginal probabilities equal $67/500$ in the Bell table of Section 2.\\
+\lean{ComplexPurification.\allowbreak{}source p M} & Every reduced matrix entry equals the corresponding product entry. Global purification is allowed.\\
+\lean{CodeForward.\allowbreak{}Protocol} & Outer key and message rule and receiver decoder. \lean{CodeBlocks.\allowbreak{}draw} fixes the private law, included in \lean{CodeForward.\allowbreak{}W}.\\
+\lean{CodeRate.\allowbreak{}forwardSize} & Alphabet size of mask and public bin together.\\
+\lean{CodeRate.\allowbreak{}siteRate} & Natural log key size divided by $mn\ln2$.\\
+\lean{ComplexJoint.\allowbreak{}state} and \lean{ideal} & Block-diagonal matrices indexed by both keys, the bin and the mask. The ideal keeps the actual public and quantum marginal.\\
+\lean{ComplexMetric.\allowbreak{}norm\textsubscript{1}} & Real trace of the matrix absolute value. The conclusion divides this norm by two.\\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection*{How the proofs fit together}
+
+\lean{Positive134.\allowbreak{}numerical} supplies the numerical evidence. \lean{Positive134.\allowbreak{}entropy} uses the first comparison in Section 11. From that strict bound, \lean{Flat134.\allowbreak{}joint} gives the structured code and the classical probability formula. \lean{ExtensionAudit.\allowbreak{}joint} makes surjectivity explicit. \lean{StructuredSource.\allowbreak{}joint} expresses the guarantee using the finite sums in the source and output definitions. This chain proves the coding implication directly.
+
+\lean{Orbit134.\allowbreak{}slack} gives the second comparison in Section 11. It uses the same numerical evidence. The sharper estimate is a separate theorem and is unnecessary for selecting the structured code. \lean{Positive134.\allowbreak{}joint} and \lean{Orbit134.\allowbreak{}joint} both give the rate and joint limit without requiring a matrix representation for the assignment.
+
+\subsection*{Limits of the theorem}
+
+The starting point is the reduced state in Section 2. A protocol that estimates its parameters from samples would need a test, a justified family of accepted states and quantitative control of the reduction~\hyperlink{ref19}{[19]},~\hyperlink{ref20}{[20]},~\hyperlink{ref21}{[21]}. The argument here supplies no such inference. Nor does it give an efficient matrix search, a practical decoder or a useful finite-length guarantee.
+
+\appendix
+\section{Reproducing the certificate}
+
+After symmetry reduction there are $2\cdot667\cdot(124+6\cdot31^2)=7{,}857{,}260$ distinct entry tests. Packed integer products certify dot products by extracting coefficients with checked offsets and carries. Lean verifies the intermediate floors and the inequalities for the physical Gram matrices.
+
+\lean{JoinSector.\allowbreak{}leaf} binds the matrix entries, six basis proposals and signed score at the same index. \lean{WindowSum.\allowbreak{}join} concatenates intervals whose boundaries match. They cover exactly the 667 indices from 753 through 1419.
+
+The 4,865 modules include 119 support modules, 4,002 proposals, 667 sectors, 42 groups and the assembly. The numerical proofs use \lean{decide +kernel}. The reported axiom dependencies of the conclusion are \lean{propext}, \lean{Classical.\allowbreak{}choice} and \lean{Quot.\allowbreak{}sound}.
+
+{\raggedright Extract \lean{LeanProof.zip} and enter \lean{LeanProof}. Use Python 3.10 or later, Lean 4.37.0 and the prebuilt packages in \lean{Toolchain.json}. The Mathlib revision is \lean{b19a33db3379b26e9dd8e640ee93c4f0548fca0a}. Choose a fresh build directory.\par}
+\begin{quote}\small
+\begin{verbatim}
+python3 -I -B Replay.py --verify
+python3 -I -B Replay.py --lean /path/to/lean \
+  --packages /path/to/.lake/packages --build /new/build --jobs 4
+\end{verbatim}
+\end{quote}
+The first command checks the manifest and inventory. The second compiles every proof from source and runs a second kernel check on the 196 modules outside the numerical leaves. The compiler and libraries are trusted. The optional \lean{--deep} flag extends this second pass to the numerical files.
+
+\lean{StructuredInspection.lean} traces both \lean{StructuredSource.joint} and \lean{Orbit134.slack} to every proposal, Gram test, sector score and group span. The first uses \lean{FlatCoding.select} and \lean{Positive134.entropy}. The second uses \lean{Refined.loss}.
+
+\lean{Stress} checks both endpoint sources, the exact error-probability comparison and the rational rate margin. It also tests a displaced Gram entry, a duplicated proposal column and a one-tick change to a sector score. \lean{TwoSites} checks the example in Section 6.
+
+\clearpage
+\section*{References}
+\small
+
+\subsection*{Key rates and direct coding}
+
+\referenceitem{1}P. W. Shor and J. Preskill. \href{https://arxiv.org/pdf/quant-ph/0003004\#page=4}{Simple Proof of Security of the BB84 Quantum Key Distribution Protocol}. \emph{Physical Review Letters} \textbf{85}, 441–444 (2000). See p. 4 of the preprint for the CSS estimate.
+
+\referenceitem{2}B. Kraus, N. Gisin and R. Renner. \href{https://doi.org/10.1103/PhysRevLett.95.080501}{Lower and Upper Bounds on the Secret-Key Rate for Quantum Key Distribution Protocols Using One-Way Classical Communication}. \emph{Physical Review Letters} \textbf{95}, 080501 (2005). \href{https://arxiv.org/pdf/quant-ph/0410215v2\#page=4}{BB84 calculation}.
+
+\referenceitem{3}R. Renner, N. Gisin and B. Kraus. \href{https://doi.org/10.1103/PhysRevA.72.012332}{Information-theoretic security proof for quantum-key-distribution protocols}. \emph{Physical Review A} \textbf{72}, 012332 (2005). \href{https://arxiv.org/pdf/quant-ph/0502064\#page=11}{BB84 and Fig. 2}.
+
+\referenceitem{4}J. M. Renes and G. Smith. \href{https://doi.org/10.1103/PhysRevLett.98.020502}{Noisy Processing and Distillation of Private Quantum States}. \emph{Physical Review Letters} \textbf{98}, 020502 (2007). \href{https://arxiv.org/pdf/quant-ph/0603262\#page=4}{Preprint, p. 4}.
+
+\referenceitem{5}G. Smith, J. M. Renes and J. A. Smolin. \href{https://arxiv.org/pdf/quant-ph/0607018v2\#page=3}{Structured Codes Improve the Bennett-Brassard-84 Quantum Key Rate}. \emph{Physical Review Letters} \textbf{100}, 170502 (2008). See Theorem 1, Eq. (10) and the reflected ensemble calculation.
+
+\referenceitem{6}O. Kern and J. M. Renes. \href{https://arxiv.org/pdf/0712.1494v2\#page=8}{Improved one-way rates for BB84 and 6-state protocols}. \emph{Quantum Information \& Computation} \textbf{8}, 756–772 (2008). See §2.1.1, Eqs. (17)–(21) and the accompanying BB84 numerical results.
+
+\referenceitem{7}D. Titov. \href{https://github.com/DTitovAI/physics-commons-research/blob/1b6ca2bf8e7dacfbef4d582bc74be350a97ad83b/pc-250-correlated-noise/proof.md}{A one-way BB84 lower bound from correlated trusted preprocessing}. Physics Commons PC-250, \href{https://github.com/OpenRSI-Foundation/physics-commons/issues/231}{submission \#231}, 5 December 2026. See the \href{https://github.com/DTitovAI/physics-commons-research/blob/1b6ca2bf8e7dacfbef4d582bc74be350a97ad83b/pc-250-correlated-noise/README.md\#L7}{finite examples}. The \href{https://github.com/OpenRSI-Foundation/physics-commons/issues/231\#issuecomment-7432106664}{checker record} has a narrower scope.
+
+\referenceitem{8}I. Devetak and A. Winter. \href{https://arxiv.org/pdf/quant-ph/0306078\#page=2}{Distillation of secret key and entanglement from quantum states}. \emph{Proceedings of the Royal Society A} \textbf{461}, 207–235 (2005). Direct parts of Theorems 1 and 6, including the public variable on \href{https://arxiv.org/pdf/quant-ph/0306078\#page=5}{p. 5}. See \href{https://arxiv.org/pdf/quant-ph/0306078\#page=12}{Appendix C, pp. 12–13} for the typical projectors.
+
+\referenceitem{9}R. Renner and R. König. \href{https://arxiv.org/abs/quant-ph/0403133}{Universally composable privacy amplification against quantum adversaries}. \emph{Theory of Cryptography Conference}, LNCS \textbf{3378} (2005). See \href{https://arxiv.org/pdf/quant-ph/0403133\#page=9}{Lemmas 4.4–4.7, pp. 9–10} for the trace-distance and second-moment bounds.
+
+\subsection*{Historical sources}
+
+\referenceitem{10}C. H. Bennett and G. Brassard. \href{https://arxiv.org/abs/2003.06557}{Quantum cryptography: Public key distribution and coin tossing}. IEEE International Conference on Computers, Systems and Signal Processing, Bangalore, pp. 175–179 (1984). \href{https://doi.org/10.1016/j.tcs.2014.05.025}{Anniversary reprint}, 2014.
+
+\referenceitem{11}D. Mayers. \href{https://arxiv.org/pdf/quant-ph/9802025\#page=22}{Unconditional Security in Quantum Cryptography}. \emph{Journal of the ACM} \textbf{48}, 351–406 (2001). See §4.3 of the revised text.
+
+\subsection*{Further preprocessing and uniform coding}
+
+\referenceitem{12}E. Woodhead. \href{https://doi.org/10.1103/PhysRevA.90.022306}{Tight asymptotic key rate for the Bennett-Brassard 1984 protocol with local randomization and device imprecisions}. \emph{Physical Review A} \textbf{90}, 022306 (2014). \href{https://arxiv.org/pdf/1405.5625\#page=4}{Ideal symmetric case, Figs. 1–2}.
+
+\referenceitem{13}A. Tikku, M. Berta and J. M. Renes. \href{https://arxiv.org/pdf/2002.06580v2\#page=7}{Non-additivity in classical-quantum wiretap channels}. \emph{IEEE Journal on Selected Areas in Information Theory} \textbf{1}, 526 (2020). See Eq. (27) on p. 7 and \href{https://arxiv.org/pdf/2002.06580v2\#page=8}{Fig. 4 on p. 8}.
+
+\referenceitem{14}M. Hayashi and F. Salek. \href{https://arxiv.org/html/2610.03580v1\#S4}{From Symmetry to Secrecy: Covariant Classical–Quantum Wiretap Channels}. arXiv:2610.03580v1 (October 2026). See Corollary IV.2, Eq. (19), and \href{https://arxiv.org/html/2610.03580v1\#S8}{Theorem VIII.1}.
+
+\referenceitem{15}D. Titov. \href{https://github.com/DTitovAI/physics-commons-research/blob/eddb17f86b533c148f4f4b064a7ece5c68953871/pc-250/proof.md\#L5-L9}{A one-way BB84 noisy-repetition bound of 13.115101\ldots{} percent}, lines 5–9. Physics Commons PC-250, \href{https://github.com/OpenRSI-Foundation/physics-commons/issues/228}{submission \#228}, 4 December 2026. \href{https://github.com/OpenRSI-Foundation/physics-commons/issues/228\#issuecomment-7426500759}{Checker record}.
+
+\referenceitem{16}Bo Chen. \href{https://github.com/bochencs/pc250-bb84-one-way-threshold/blob/7a51bc2a0e843e41a756eae2b4853779fe4c32a6/Proof.md}{A constructive threshold bound for one-way BB84}, pinned proof at commit \lean{7a51bc2a}. Physics Commons PC-250, \href{https://github.com/OpenRSI-Foundation/physics-commons/issues/909}{submission \#909}, 14 December 2026. See also the \href{https://github.com/OpenRSI-Foundation/physics-commons/issues/909\#issuecomment-7688680478}{second checker record} and \href{https://github.com/OpenRSI-Foundation/physics-commons/issues/909\#issuecomment-7697705997}{maintainer comment}.
+
+\referenceitem{17}D. Titov. \href{https://github.com/OpenRSI-Foundation/physics-commons/issues/231\#issuecomment-7432103241}{Finite matrix calculation reported in the discussion of \#231}, December 2026. See the \href{https://github.com/OpenRSI-Foundation/physics-commons/issues/231\#issuecomment-7670446610}{maintainer’s description of the scope of the check}.
+
+\referenceitem{18}H. Boche and G. Janßen. \href{https://doi.org/10.1063/1.4960217}{Distillation of secret-key from a class of compound memoryless quantum sources}. \emph{Journal of Mathematical Physics} \textbf{57}, 082201 (2016). See \href{https://arxiv.org/pdf/1604.05530\#page=7}{Definition 3} and \href{https://arxiv.org/pdf/1604.05530\#page=9}{Proposition 10} for uniform forward coding.
+
+\subsection*{Further hypotheses for general reductions}
+
+\referenceitem{19}R. Renner. \href{https://arxiv.org/pdf/quant-ph/0512258\#page=106}{Security of Quantum Key Distribution}. Doctoral thesis, ETH Zürich (2005). See Corollary 6.5.2 for the role of the test and enlarged admissible family.
+
+\referenceitem{20}M. Christandl, R. König and R. Renner. \href{https://arxiv.org/abs/0809.3019}{Postselection Technique for Quantum Channels with Applications to Quantum Cryptography}. \emph{Physical Review Letters} \textbf{102}, 020504 (2009).
+
+\referenceitem{21}S. Nahar, D. Tupkary, Y. Zhao, N. Lütkenhaus and E. Y.-Z. Tan. \href{https://arxiv.org/pdf/2403.11851\#page=8}{Postselection technique for optical Quantum Key Distribution with improved de Finetti reductions}. \emph{PRX Quantum} \textbf{5}, 040315 (2024). See Theorem 3 and Corollary 3.1.
+
+\subsection*{Joint security and submitted comparisons}
+
+\referenceitem{22}C. Portmann and R. Renner. \href{https://arxiv.org/pdf/1409.3525\#page=25}{Cryptographic security of quantum key distribution}. arXiv:1409.3525 (2014), Theorem 4.1 and proof, pp. 25–26.
+
+\referenceitem{23}JarethWayneHill. \href{https://github.com/JarethWayneHill/open-math-agents/blob/31997bb68f1825c6c88733383f654d0ff5ac33fe/evidence/physics/bb84-one-way-error-threshold/JarethWayneHill-1/README.md\#L19-L36}{Finite BB84 one-way certificate at 13.37\%}. \href{https://github.com/lefttosolve2/open-math-agents/pull/225371}{Submission \#225371}, 7 December 2026. See the reflected mixtures and Schur decomposition.
+
+\referenceitem{24}J. McBee. \href{https://zenodo.org/records/25643716}{A Certified Lower Bound of 0.1311 on the BB84 One-Way Error Threshold}. Zenodo, version 1.0 (25 December 2026). See Theorem 1.1 and §§2–5 of the \href{https://zenodo.org/records/25643716/files/mcbee-2026-bb84-one-way-error-threshold.pdf}{paper}.
+
+\subsection*{Entropy increments and structured assignments}
+
+\referenceitem{25}A. Jenčová and M. B. Ruskai. \href{https://arxiv.org/pdf/0903.2895v4\#page=18}{A Unified Treatment of Convexity of Relative Entropy and Related Trace Functions, with Conditions for Equality}. arXiv:0903.2895v4. See Eq.~(59) and Theorem 15 at parameter one.
+
+\referenceitem{26}Y.-H. Kim and S.-J. Kim. \href{https://arxiv.org/pdf/cs/0611043\#page=1}{On the Convexity of $\log\det(I+KX^{-1})$}. arXiv:cs/0611043. See Lemma 1.
+
+\referenceitem{27}T. Tsurumaru and M. Hayashi. \href{https://arxiv.org/pdf/1101.0064\#page=3}{Dual universality of hash functions and its applications to quantum cryptography}. arXiv:1101.0064. See §II, Examples 1–2 and the rank discussion.
+
+\referenceitem{28}M. Hayashi and T. Tsurumaru. \href{https://arxiv.org/abs/1311.5322}{More Efficient Privacy Amplification with Less Random Seeds via Dual Universal Hash Function}. arXiv:1311.5322.
+
+\referenceitem{29}J. M. Renes and R. Renner. \href{https://arxiv.org/abs/1012.4814}{Noisy channel coding via privacy amplification and information reconciliation}. arXiv:1012.4814.
+
+\referenceitem{30}V. Grishin and A. L. Zabokritskiy (Yohananov). \href{https://zenodo.org/records/23919094}{Computational certificates for Correlated private preprocessing beyond three-use noisy repetition}. Zenodo, version 1.0.0 (3 November 2026). See the archive README and claim map.
+
+\end{document}
