@@ -1,0 +1,1660 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{lmodern,amsmath,amssymb,amsthm}
+\DeclareMathSizes{10.95}{10.95}{8}{6}
+\DeclareMathSizes{10}{10}{8}{6}
+\DeclareMathSizes{9}{10}{8}{6}
+\DeclareMathSizes{12}{10.95}{8}{6}
+\DeclareFontFamily{OML}{lmm}{\skewchar\font127}
+\DeclareFontShape{OML}{lmm}{m}{it}{<->lmmi10}{}
+\DeclareFontShape{TU}{lmtt}{m}{n}{<->"[lmmono10-regular]:"}{}
+\usepackage[hypertexnames=false,hidelinks,pdfauthor={Ali Reza Motavalli},
+pdftitle={The optimal one-way key rate of ideal BB84 at low error},pdfsubject={All-length optimization for measured Bell-diagonal sources}]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\newcommand{\lean}[1]{{\small\texttt{#1}}}
+\newcommand{\referenceitem}[1]{\par\addvspace{4pt}\noindent
+\hangindent=2em\hangafter=1\hypertarget{ref#1}{}\makebox[2em][l]{[#1]}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\bra}[1]{\langle #1\rvert}
+\newcommand{\E}{\mathbb E}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\ph}{\varphi}
+\newcommand{\pr}{\mathop{\rm Pr}}
+\newcommand{\err}{p_{\rm err}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\tz}{\tfrac12}
+\newcommand{\bi}{\binom}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\qstar}{q_{\ast}}
+
+
+\newtheorem{theorem}{Theorem}
+\newcommand{\citep}[1]{\hyperlink{ref#1}{[#1]}}
+\title{The optimal one-way key rate of ideal BB84\\at low error}
+\author{Ali Reza Motavalli\thanks{Independent researcher. Email \href{mailto:armotresearch@gmail.com}{\texttt{armotresearch@gmail.com}}.}\\[14pt]\small\itshape For Zohre\\[8pt]}
+\date{29 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For ideal BB84 with equal bit and phase error probabilities $q$, we evaluate the optimal asymptotic one-way key rate for $0\le q\le 0.0922$. The source consists of measured i.i.d.\ Bell-diagonal pairs. A single protocol at fixed $q$ must work for every compatible joint law and purification. Alice may use arbitrary randomized classical block preprocessing, including a public auxiliary. Independent private flips attain the optimum in this interval.
+
+The proof evaluates the two extrema of a difference of output entropies at every block length. The minimum is additive throughout $[0,1/2]$. A shifted spectral dual proves the maximum through $9.175\%$; a signed fourth-order resolvent correction extends the result through $9.22\%$. Pinching into Hamming-weight sectors and repetition give the entropy inequality for every prior. Lean verifies the measured-source optimization, including the regularized limit, throughout $0\le q\le 9.22\%$. We use the established one-way source coding theorem for its operational interpretation.
+\end{abstract}
+
+\noindent\textbf{Use of AI.} The author selected the problem, critically examined the intermediate arguments and directed the proof strategy and the search for symmetries. OpenAI ChatGPT (including Astra) assisted with mathematical development, computation, checking, Lean formalization and manuscript drafting.
+
+\section*{Introduction}
+
+A sifted bit in the ideal BB84 protocol \citep{1} gives Alice a choice before public reconciliation. She may keep it, flip it privately with a chosen probability, or randomize it jointly with many other bits. Correlated preprocessing can improve the rate at some error probabilities. When, then, is the elementary independent flip already optimal?
+
+Use natural logarithms for entropy and divide the final rate by $\ln 2$ to obtain bits. Write $h(u)=-u\ln u-(1-u)\ln(1-u)$, with $0\ln0=0$. Put $c=1-2q$ and $s=\sqrt{1-c^2}$. The single-bit objective is
+\begin{align}
+ f_q(w)&=h\!\left(\frac{1+cw}{2}\right)
+  - h\!\left(\frac{1+\sqrt{c^2+s^2w^2}}2\right), \label{eq-f}\\
+ m(q)&=\min_{0\le w\le 1} f_q(w),\qquad
+ r_1(q)=\frac{\ln 2-h(q)-m(q)}{\ln 2} . \label{eq-r}
+\end{align}
+Here $w$ is the bias retained after a private flip with probability $(1-w)/2$. The minimum exists by continuity. The problem is to bound the gain from every other classical map, including maps that condition the output on a public label.
+
+\section{The measured source and the rate}
+
+Fix $q\in[0,1/2]$. For bit and phase labels $b,j$ put
+\[
+ \ket{\Phi_{bj}}=2^{-1/2}\sum_{x=0}^1(-1)^{xj}\ket{x,x\oplus b},
+ \qquad
+ (\omega_{00},\omega_{10},\omega_{01},\omega_{11})
+ =(1-2q+t,q-t,q-t,t).
+\]
+The reduced state of $N$ pairs is the $N$th tensor power of the mixture of these four Bell states, with one unknown $t\in[0,q]$. The purifying register $E$ may be global and finite dimensional. Alice and Bob measure in the key basis. Their data are the resulting strings $X^N,Y^N$.
+
+The protocol is chosen for $q$ before $t$ and the purification. Alice uses private randomness and arbitrary finite stochastic maps. Public communication is authenticated, classical and forward. Bob uses his string, the transcript $M$ and private coins. Public randomness, reconciliation and hashing data belong to $M$. There is no shared key for preprocessing. For a fixed output length $\ell_N$ require
+\begin{equation}\label{eq-sec}
+ \sup_{t,\,\mathrm{purification}}\tfrac12
+ \left\|\rho_{K_AK_BME}-
+ 2^{-\ell_N}\sum_k\ket{kk}\!\bra{kk}\otimes\rho_{ME}\right\|_1\longrightarrow0 .
+\end{equation}
+The comparison keeps the actual transcript and side marginal. There is no selective acceptance. Let $R(q)$ be the supremum of $\liminf_N\ell_N/N$. This is a gross yield per sifted raw bit with ideal authentication. A sublinear charge for authentication leaves the asymptotic yield unchanged. Sifting, parameter estimation and devices are outside this source model.
+
+For a block of $n$ bits let $T$ be a public label and $U$ a private label. Write
+\begin{equation}\label{eq-D}
+ D_n(q)=\sup_{P_{T,U\mid X^n}}\inf_{t,\,\mathrm{purification}}
+ \big[H(U\mid TE)-H(U\mid TY^n)\big]
+\end{equation}
+in nats, using the von Neumann conditional entropy for quantum side information. Both alphabets are finite with unrestricted sizes. A chain $T\leftarrow U'\leftarrow X^n$ suffices since one may take $U'=(T,U)$.
+
+\begin{theorem}[Low-error rate]\label{main}
+Let $q_1=367/4000$ and $q_2=461/5000$. For $0\le q\le q_2$ and every $n\ge1$,
+\[
+ D_n(q)=n(\ln 2)r_1(q),\qquad
+ R(q)=\sup_{n\ge1}\frac{D_n(q)}{n\ln 2}
+ =\lim_{n\to\infty}\frac{D_n(q)}{n\ln 2}=r_1(q).
+\]
+The finite optimum is attained with constant $T$ and independent flips of probability $(1-w)/2$, for any minimizer $w$ in \eqref{eq-r}. With $T$ restricted to be constant the same finite optimum holds throughout $[0,1/2]$.
+\end{theorem}
+
+The restriction on $T$ concerns preprocessing alone. Reconciliation and privacy amplification still use public messages. The full measured-source statement through $q_2$, including the intermediate endpoint $q_1$, is verified in Lean. These are sufficient endpoints, not an identified sharp transition. The full optimal-rate curve beyond this interval remains open.
+
+\subsection*{A common source for all maps}
+
+Write $B(y\mid x)$ for the binary symmetric channel with crossover $q$. Define
+\[
+ \phi_x=(\sqrt{1-q},(-1)^x\sqrt q)^{\mathsf T},\qquad
+ Q_x=\phi_x\phi_x^{\mathsf T}.
+\]
+For a word $x$, use $Q_x$ for the tensor product of its letters and $B_n=B^{\otimes n}$. Let $B_nP$ denote the classical output law and $Q_nP=\sum_x P_x Q_x$. The one-bit reference in this notation is the familiar independent bit and phase error source \citep{6}, \citep{13}.
+
+The raw bit $X$ is uniform and $Y$ has conditional law $B$. In the canonical purification the side marginal given $X=x$ is block diagonal in $b$, with the unnormalized vector
+$\sum_j(-1)^{xj}\sqrt{\omega_{bj}}\ket{b,j}$ in block $b$. Indeed, Bob's two outcomes separate these blocks. From $\phi_x$ apply the isometry
+\[
+ \ket{j}\longmapsto
+ \sum_b\sqrt{\omega_{bj}/\omega_{\cdot j}}\,\ket{b,j},
+ \qquad \omega_{\cdot j}=\sum_b\omega_{bj},
+\]
+on occupied labels, then dephase $b$. A missing label at $q=0$ has no effect. At $t=q^2$ the flag is independent and the remaining state is exactly $Q_x$. Tensoring the construction gives the same comparison for each word. The side vectors in any purification have the same Gram matrix on the measured outcomes, hence agree up to an isometry on their span. This holds also for a purification of the whole block.
+
+Processing the side register cannot decrease $H(U\mid TE)$. Bob's output law is fixed. Thus the infimum in \eqref{eq-D} is attained at $t=q^2$ for every map. We use only the two marginals, allowing correlations between Bob's and the side outputs.
+
+\subsection*{Operational meaning of the entropy expression}
+
+Apply the forward source theorem of Devetak and Winter \citep{2}, Theorems 1 and 6, to the reference and to each fixed block. Its direct part gives every strictly smaller rate by repeating the block and discarding any incomplete last block. The average secrecy and uniformity criteria give vanishing distance of Alice's key, transcript and side register from the corresponding uniform product. For a fixed code the channel above takes this marginal to the one for any allowed law. Trace distance contracts and the probability of unequal keys is independent of the coupling. Replacing Bob's key by Alice's costs at most that probability in half trace norm. This proves \eqref{eq-sec} uniformly with the same protocol sequence. The regular compound-source formulation in Boche and Janßen \citep{3}, Theorem 8, also applies because the sender marginal is constant and the same member realizes both adverse extrema.
+
+For the upper estimate, use just the included reference. At distance $\epsilon<1/2$, Winter's continuity bound \citep{4}, Lemma 2, and Fano's inequality give, in nats,
+\begin{align*}
+ H(K_A\mid ME)&\ge(1-2\epsilon)\ell_N\ln2
+ -(1+\epsilon)h\big(\epsilon/(1+\epsilon)\big),\\
+ H(K_A\mid MY^N)&\le h(\epsilon)+\epsilon\ell_N\ln2.
+\end{align*}
+Bob's private coins are independent given his data. The pair $(M,K_A)$ is an allowed stochastic map of the raw block, so its difference is at most $D_N(q)$. Division by $N$ and passage to the limit establish the supremum formula, without a prior bound on the transcript size. This operational step uses published results. The formal proof below evaluates \eqref{eq-D} and its regularization.
+
+\subsection*{Two extrema control all public labels}
+
+For any word law $P$ put
+\[
+ F_n(P)=H(B_nP)-S(Q_nP),\qquad
+ S(A)=-\Tr A\ln A .
+\]
+Here $H$ denotes Shannon entropy. The matrix convention for $S$ also applies to subnormalized positive matrices. A classical register with such diagonal blocks has entropy equal to the sum of their entropies. If $u_n$ is uniform then $B_nu_n=u_n$ and
+$Q_nu_n=\operatorname{diag}(1-q,q)^{\otimes n}$, so $F_n(u_n)=n(\ln2-h(q))$.
+
+Condition on any public value of positive probability. Write $w_i$ for the private label probabilities and $P_i$ for the posterior word laws. The conditional contribution to the score in \eqref{eq-D} is
+\begin{equation}\label{eq-gap}
+ F_n\!\left(\sum_iw_iP_i\right)-\sum_iw_i F_n(P_i).
+\end{equation}
+The overall score averages these gaps. Conversely, draw $i$ with law $w$ and a word $Z$ with law $P_i$ independently of $X^n$. Send $T=X^n\oplus Z$ and use $U=i$. Each mask is uniform and independent of $(i,Z)$. Given it, the posteriors are translates of $P_i$. Translation permutes Bob's outputs and conjugates the side states by diagonal signs, preserving both entropies. This realizes \eqref{eq-gap}. In particular $D_n$ is the supremum of $F_n$ minus its lower convex envelope, taken pointwise at the same mean.
+
+We will prove
+\begin{align}
+ \min_P F_n(P)&=n\,m(q) &&(0\le q\le1/2),\label{eq-min}\\
+ \max_P F_n(P)&=F_n(u_n) &&(0\le q\le q_2).\label{eq-max}
+\end{align}
+Every gap is bounded by the range. For a one-bit law of bias $w$, Bob's bias is $cw$ and the side eigenvalues are $(1\pm\sqrt{c^2+s^2w^2})/2$. This yields \eqref{eq-f}. For $n$ uses the product law at the minimizing bias therefore has value $nm(q)$. Take all its translates with equal weights. Their mean is uniform. Equivalently, Alice forms $U=X^n\oplus Z$ with this product noise $Z$ and uses a constant $T$. Thus \eqref{eq-min} and \eqref{eq-max} imply Theorem~\ref{main}. When $T$ is constant the mean is always $u_n$, so \eqref{eq-min} alone suffices.
+
+\subsection*{Relation to earlier work}
+
+Barez \citep{17} studies related classical-input wiretap channels with delayed positive private information and superadditivity. Those channel examples do not give the present all-length measured BB84 rate formula.
+
+
+Noisy preprocessing and its use in BB84 appear in Renner, Gisin and Kraus \citep{5}. Smith, Renes and Smolin \citep{6} and Kern and Renes \citep{13} used correlated processing. Tikku, Berta and Renes \citep{7} studied the matched binary symmetric and pure-state channels, including the one-use transition. The convexification and translate argument above follow the covariant method of Hayashi and Salek \citep{8}, Lemma III.1, Theorem IV.1 and Corollary IV.2. Their Theorem VIII.1 gives a two-use separation at $q=621/5000$. Salek and Hayashi \citep{15} study the associated optimization geometry. The author's earlier fixed-error example \citep{16} and positivity theorem \citep{14} concern existence of positive rates. Neither is needed here.
+
+The minimum comparison is already implicit in Zixuan He's testing identities and inequality \citep{9}. In his notation set $B=X,E=Y$ and take the absolute value of the signed testing label. Averaging (T2) over signs gives the scalar representation of the symmetric entropy change. In (T5) take $A=\operatorname{diag}(1-q,q)$ and $D=y\sqrt{q(1-q)}\left(\begin{smallmatrix}0&1\\1&0\end{smallmatrix}\right)$. The two signs are unitarily equivalent. These substitutions give the conditional bound used below. His (K14) also treats strictness. We include a differential proof to make the entire comparison available in Lean.
+
+For the maximum, Bhalerao et al.\ \citep{10}, Appendix A, (A1)--(A2), imply \eqref{eq-max} when $2q-q^2\le0.0444$. For independent bit and phase flips the coherent information on a diagonal input is $F_n(P)-nh(q)$, since the complementary state has the independent bit-error flag. Their Lemmas 6 and 7 also use tensorized comparisons to control entropy. The local curvature result of Das \citep{12}, (S94)--(S98), reaches the boundary $s=c^2$. A local test leaves open the effects of priors far from uniform.
+
+Lyu and He \citep{11}, Theorem V.1 and Lemma V.3, use the same overlap $a^{1-1/p}b^{1/p}+a^{1/p}b^{1-1/p}$ for $a=1-q$, $b=q$. Their analysis reaches about $8.5394\%$ for CSS and stabilizer codes. In particular their subspace argument uses a common intersection dimension. Our comparison must hold for every classical law on words. We use a divided difference of powers and a separate geometric-mean estimate at the same order to obtain that global bound.
+
+\section{The minimum with a quantum conditioning system}
+
+The comparison we need follows from Zixuan He's results
+\citep{9}, Sections~2.1--2.2, (T2) and (T5). We give the argument
+used in the formal proof. It treats real symmetric matrices of any
+finite size, with no commutativity assumption on the two input blocks.
+
+Let $X>0$ and $-X\le Y\le X$. Write $r(u)=\sqrt{1-u^2}$ and set
+\[
+ M(u,v)=
+ \begin{pmatrix}
+  (1+u)X&vY\\ vY&(1-u)X
+ \end{pmatrix},\qquad
+ H(u,v)=-S(M(u,v)).
+\]
+We use $u,v\ge0$ with $u^2+v^2<1$. For $|z|<1$, the orthogonal
+sum and difference of the two coordinates transform $M(0,z)$ into
+$(X+zY)\oplus(X-zY)>0$. Scaling the coordinates by $\sqrt{1+u}$
+and $\sqrt{1-u}$ takes $M(0,z)$ to $M(u,r(u)z)$ by congruence.
+Thus $M$ is positive definite throughout this region.
+
+For $0<q\le1/2$, $c=1-2q$, $s=r(c)$ and $0\le y<1$, we prove
+\begin{equation}\label{eq-min-interior}
+ H(c,sy)-H(0,cy)\ \ge\ 2(\Tr X)\,m(q).
+\end{equation}
+Write $H_w$ for the scalar case $X=1$, $Y=w$, $|w|\le1$.
+The eigenvalues of the scalar matrix are $1\pm\sqrt{u^2+v^2w^2}$,
+so $H_w(c,sy)-H_w(0,cy)=2f_q(y|w|)$. We will approximate $H(0,z)$
+by a weighted sum of these scalar functions and a constant. The
+essential point is that the lower estimate propagates from $u=0$
+to $u=c$ with the same weights.
+
+\subsection*{Two derivatives of the entropy}
+
+For $A>0$ put $R_t=((1-t)A+tI)^{-1}$ and define
+\[
+ \mathcal B_A(D,E)=\int_0^1 \Tr(DR_t E R_t)\dd t.
+\]
+Diagonalizing $A$ gives $\ln A=\int_0^1(A-I)R_t\dd t$.
+Differentiation in direction $E$ gives $R_t E R_t$ for the derivative
+of the integrand, since $I-(1-t)(A-I)R_t=R_t$. On a sufficiently
+small closed neighborhood of $A$ the inverses are uniformly bounded
+for $0\le t\le1$, justifying this differentiation. In particular
+$\mathcal B_A(D,A)=\Tr D$, by integrating the derivative of $tR_t$.
+Consequently along differentiable matrix paths
+\[
+ \frac{\mathrm d}{\mathrm du}\Tr(D\ln A)
+ =\Tr(D'\ln A)+\mathcal B_A(D,A'),\qquad
+ \frac{\mathrm d}{\mathrm du}[-S(A)]=\Tr(A'(\ln A+I)).
+\]
+
+Set $X_0=X\oplus X$, $Z=I\oplus(-I)$ and
+\[
+ D=\tfrac12(ZM+MZ)=ZX_0+uX_0,\qquad
+ V(u,v)=\Tr((D+uM)\ln M).
+\]
+We have $V(0,0)=0$ by cancellation of the two diagonal blocks.
+The following identities use two different paths. On $v=r(u)z$ with
+$z$ fixed, $(1-u^2)M'=D-uM$ and $\Tr M'=0$. Hence
+\begin{equation}\label{eq-min-curve}
+ \frac{\mathrm d}{\mathrm du} H(u,r(u)z)
+ =\frac{V(u,r(u)z)-2uH(u,r(u)z)}{1-u^2}.
+\end{equation}
+On $v=au$ with $a\ge0$ fixed, $uM'=M-X_0$ and $(D+uM)'=2M$.
+Using $\Tr D=2u\Tr X$ and $\Tr M'=0$ gives
+\begin{equation}\label{eq-min-ray}
+ u\left(\frac{\mathrm d}{\mathrm du} V(u,au)-2H(u,au)-2\Tr X\right)
+ =-\mathcal B_M(D,X_0).
+\end{equation}
+
+\subsection*{The sign of the mixed derivative}
+
+We show $\mathcal B_M(D,X_0)\le0$ for $u>0$, with equality when $X=I$.
+Use $R=R_t$ for $A=M$, $0<t<1$. From $(1-t)MR=I-tR$,
+transposition and cyclicity of the trace,
+\[
+\begin{aligned}
+ &(1-t)\{\Tr(ZX_0RMR)-\Tr(DRX_0R)\}\\
+ &\hspace{20mm}=t\{\Tr(ZRX_0R)-\Tr(ZX_0R^2)\}.
+\end{aligned}
+\]
+The integral of $\Tr(ZX_0RMR)$ is $\Tr(ZX_0)=0$. It therefore
+suffices to prove that the braces on the right are nonnegative.
+They vanish identically if $X_0=I$.
+
+Write
+\[
+ R^{-1}=\begin{pmatrix}A&W\\ W&B\end{pmatrix},\qquad
+ R=\begin{pmatrix}P&N\\ N^{\mathsf T}&U\end{pmatrix},\qquad
+ A=\alpha X+tI,\quad B=\beta X+tI,
+\]
+where $\alpha=(1-t)(1+u)>\beta=(1-t)(1-u)$ and $W=(1-t)vY$.
+For symmetric $K$ define
+\[
+ \Delta(K)=\Tr(N^{\mathsf T}KNA)-\Tr(NKN^{\mathsf T}A).
+\]
+The braces equal $2\Tr(X(N^{\mathsf T}N-NN^{\mathsf T}))$.
+Expanding the two products gives
+\[
+ \Delta(B)=t(\alpha-\beta)\Tr(X(N^{\mathsf T}N-NN^{\mathsf T})).
+\]
+To prove $\Delta(B)\ge0$, split $B=L+WA^{-1}W$. Here
+$L=B-WA^{-1}W>0$ by the Schur complement, $U=L^{-1}$ and
+$AN=-WU$ by block inversion. Thus $LN^{\mathsf T}A=-W$.
+Since $W$ is symmetric, expanding the square gives
+\[
+ \Delta(L)
+ =\Tr\!\big((N-N^{\mathsf T})^{\mathsf T} L(N-N^{\mathsf T}) A\big)\ge0.
+\]
+Indeed, both cross terms before subtraction equal
+$-\Tr(WN)=\Tr(NLN^{\mathsf T}A)$. For the second part put
+$T=WN$ and $J=A^{-1/2}TA^{1/2}$. Substituting
+$N^{\mathsf T}A=-UW$ and $WU=-AN$ in the second trace gives
+\[
+ \Delta(WA^{-1}W)
+ =\Tr(T^{\mathsf T}A^{-1}TA)-\Tr(T^2)
+ =\tfrac12\|J-J^{\mathsf T}\|_{\mathrm F}^2\ge0.
+\]
+This proves the sign in \eqref{eq-min-ray}.
+
+\subsection*{Finite scalar approximations on the initial interval}
+
+Fix $0\le y<1$ and $\varepsilon>0$. We claim there are finitely
+many $p_i\ge0$, $|w_i|\le1$, $\sum_i p_i=\Tr X$, such that
+\begin{equation}\label{eq-min-initial}
+ \left|H(0,z)-H(0,0)-\sum_i p_i H_{w_i}(0,z)\right|
+ \le 2\varepsilon\qquad(0\le z\le y).
+\end{equation}
+To see why the mass is exactly $\Tr X$, work on the space of real
+matrices with inner product $\langle J,K\rangle=\Tr(J^{\mathsf T}K)$.
+For symmetric $A$ the operator
+$\mathcal L_t(A)J=(1-t)AJ+tJA$ is self-adjoint and linear in $A$.
+It preserves positivity in the sense that $A\ge0$ implies
+$\mathcal L_t(A)\ge0$ as a quadratic form for $0\le t\le1$.
+For $A>0$ it is positive definite and
+\[
+ \mathcal B_A(Y,Y)=\int_0^1
+  \langle Y,\mathcal L_t(A)^{-1}Y\rangle\dd t .
+\]
+Indeed, in an eigenbasis of $A$, the coefficient of each squared
+entry of $Y$, with corresponding eigenvalues $a,b>0$, agrees by
+\[
+ \int_0^1\frac{\dd t}{((1-t)a+t)((1-t)b+t)}
+   =\int_0^1\frac{\dd x}{(1-x)a+xb},\qquad
+ x=\frac{t}{(1-t)b+t}.
+\]
+
+Put $g(z)=-S(X+zY)$. Then $g''(z)=\mathcal B_{X+zY}(Y,Y)$.
+The last operator integral for $g''$ has continuous integrand on
+$[-y,y]\times[0,1]$, since $X+zY\ge(1-y)X>0$. A uniform partition
+of $[0,1]$ into $n$ intervals therefore gives a left Riemann sum
+with error at most $\varepsilon$ simultaneously for all $|z|\le y$.
+
+At each sample point $t$, write $A=\mathcal L_t(X)$,
+$D=\mathcal L_t(Y)$ and $e=I$ viewed as a vector. We have
+$Ae=X$, $De=Y$ and $-A\le D\le A$. Let $b_j$ be an orthonormal
+eigenbasis of $A^{-1/2}DA^{-1/2}$ with eigenvalues $w_j\in[-1,1]$.
+Factoring $A+zD$ by $A^{1/2}$ gives
+\[
+ \langle De,(A+zD)^{-1}De\rangle
+ =\sum_j \left|\langle b_j,A^{1/2}e\rangle\right|^2
+    \frac{w_j^2}{1+zw_j}.
+\]
+The squared coefficients sum to $\langle e,Ae\rangle=\Tr X$.
+Collect all samples and divide their coefficients by $n$ to obtain
+the claimed masses $p_i$. For $j_w(z)=(1+zw)\ln(1+zw)$ we now have
+\[
+ \left|\left(g-\sum_i p_i j_{w_i}\right)''(z)\right|
+ \le\varepsilon\qquad(|z|\le y).
+\]
+After subtraction of the tangent at zero, two applications of the
+mean value theorem bound the absolute remainder by $\varepsilon$,
+since $y<1$. Add the estimates at $z$ and $-z$. The linear terms
+cancel, $j_w(0)=0$, and the block diagonalization at $u=0$ gives
+$H(0,z)=g(z)+g(-z)$ and $H_w(0,z)=j_w(z)+j_w(-z)$. This proves
+\eqref{eq-min-initial}.
+
+\subsection*{Propagation of the comparison}
+
+Let $V_w$ denote the scalar version of $V$ and put
+\[
+\begin{aligned}
+ k&=2\varepsilon-H(0,0),\\
+ G(u,v)&=H(u,v)-\sum_i p_i H_{w_i}(u,v)+k,\\
+ F(u,v)&=V(u,v)-\sum_i p_i V_{w_i}(u,v)+2uk .
+\end{aligned}
+\]
+Then $G(0,z)\ge0$ on $[0,y]$ and $F(0,0)=0$. The terms involving
+$\Tr X$ in \eqref{eq-min-ray} cancel by the mass identity.
+The scalar mixed derivatives vanish, so \eqref{eq-min-curve}
+and \eqref{eq-min-ray} imply, for $u>0$,
+\[
+ \frac{\mathrm d}{\mathrm du}G(u,r(u)z)
+  =\frac{F(u,r(u)z)-2uG(u,r(u)z)}{1-u^2},
+ \qquad
+ \frac{\mathrm d}{\mathrm du}F(u,au)\ge2G(u,au).
+\]
+
+Suppose $e^{-u}G(u,r(u)z)$ has a negative minimum on
+$[0,c]\times[0,y]$, attained at $(x,z)$. Then $x>0$. Set
+$a=r(x)z/x$ and $b=G(x,ax)<0$. For $0\le t\le x$ we have
+$0\le at/r(t)\le z$, so minimality implies
+$G(t,at)\ge e^{t-x}b\ge b$. Integrating the second inequality gives
+$F(x,ax)\ge 2xb$. The first identity now gives
+\[
+ \left.\frac{\mathrm d}{\mathrm du}
+   \big(e^{-u}G(u,r(u)z)\big)\right|_{u=x}
+ \ge -e^{-x}b>0,
+\]
+contradicting minimality from the left. Thus $G(c,sy)\ge0$.
+By \eqref{eq-min-initial}, $G(0,cy)\le4\varepsilon$. Subtracting,
+\[
+ H(c,sy)-H(0,cy)
+ \ge 2\sum_i p_i f_q(y|w_i|)-4\varepsilon
+ \ge 2(\Tr X)m(q)-4\varepsilon .
+\]
+Letting $\varepsilon$ decrease to zero proves \eqref{eq-min-interior}.
+
+\subsection*{Passing to the physical outputs}
+
+Take real positive semidefinite matrices $R_0,R_1$ of the same size and set $X=R_0+R_1$, $Y=R_0-R_1$. To reach $y=1$, allow singular $X$ and include $q=0$, apply \eqref{eq-min-interior} with
+\[
+ X_\eta=X+\eta I,\quad Y_\eta=Y,\quad
+ y_\eta=1-\eta,\quad q_\eta=(1-\eta)q+\eta/2,\qquad 0<\eta<1.
+\]
+The constraints hold since $X\pm Y\ge0$. Entropy is continuous on finite positive matrices, and $m$ is continuous by minimization over a fixed compact interval. Let $\eta\downarrow0$.
+
+In the resulting inequality $M(c,s)=2\sum_x Q_x\otimes R_x$. The other matrix $M(0,c)$ is orthogonally equivalent to $(X+cY)\oplus(X-cY)$, twice the direct sum of the two receiver blocks. Their total traces agree, so the scale terms in $S(2A)=2S(A)-2(\ln2)\Tr A$ cancel. We have proved
+\begin{equation}\label{eq-memory}
+ \sum_y S\!\left(\sum_x B(y\mid x)R_x\right)
+  -S\!\left(\sum_x Q_x\otimes R_x\right)
+ \ \ge\ (\Tr X)m(q).
+\end{equation}
+
+Start with the all-quantum output on a word of law $P$ and replace the letters one by one with classical outputs. At each step $R_x$ is the subnormalized joint state of all other outputs with the current input bit fixed at $x$. The total trace is one. These states are real and positive even if the bits are arbitrarily correlated. The sum of the $n$ changes in entropy is $F_n(P)$. Thus \eqref{eq-memory} gives the lower bound in \eqref{eq-min}, with equality for the product law described earlier.
+
+\section{A two-letter comparison for the maximum}\label{sec-matrix}
+
+We first prove \eqref{eq-max} on the original interval with $q_0=8025649/10^8$. Fix $q=q_0$. The method compares the two outputs through a third binary channel of contrast $\rho$. We first explain how a scalar inequality controls a matrix inequality, then verify the parameters and pass to all word lengths.
+
+Let $1<p<2$, $0<\rho<1$, $A=(1-q)^{1/p}$ and $D=q^{1/p}$. With $X=R_0+R_1$ and $Y=R_0-R_1$ as above, put
+\[
+ \Omega=\begin{pmatrix} AX&\sqrt{AD}\,Y\\
+                  \sqrt{AD}\,Y&DX\end{pmatrix},\qquad
+ P_p(C)=\Tr C^p .
+\]
+We claim that the scalar estimate \eqref{eq-ratio-target} of Section~\ref{sec-scalar} implies
+\begin{equation}\label{eq-site}
+ 2P_p(\Omega)\le P_p(X+\rho Y)+P_p(X-\rho Y).
+\end{equation}
+Both arguments on the right are positive. Write $x_i$ for the eigenvalues of $X$ and $Y_{ij}$ for the entries of $Y$ in the same basis. All matrices in this comparison are real.
+
+\subsection*{A variational identity}
+
+For $z\ge0$ let $k_t(z)=z^2/(t+z)$, $t>0$. There is a positive measure $\mu$ on $(0,\infty)$ such that
+\[
+ z^p=\int k_t(z)\,\dd\mu(t).
+\]
+Indeed, take the density proportional to $t^{p-2}$ and normalize at $z=1$. The integral converges at both ends, and scaling gives the identity. For $C\ge0$ put $K_t(C)=\Tr k_t(C)$. Completing the square gives
+\begin{equation}\label{eq-var}
+ K_t(C)=\max_R\left\{2\Tr(CR)-\Tr\big(R^{\mathsf T}(C+tI)R\big)\right\}.
+\end{equation}
+The maximizer $R=(C+tI)^{-1}C$ is symmetric.
+
+Consider $C=C_1+C_2$ with $C_i\ge0$. Take orthonormal eigenbases $U,V$ of $C_1,C_2$, with eigenvalues $a_i,b_j$, respectively. Write $W=U^{\mathsf T}V$ and $L=U^{\mathsf T}RV$ for the maximizer. By symmetry of $R$, the two quadratic terms for $C_1,C_2$ can be written $\Tr R^{\mathsf T}C_1R$ and $\Tr RC_2R^{\mathsf T}$. The value in \eqref{eq-var} becomes
+\[
+ \sum_{i,j}\left[2(a_i+b_j)L_{ij}W_{ij}-(a_i+b_j+t)L_{ij}^2\right]
+ \le \sum_{i,j}W_{ij}^2 k_t(a_i+b_j).
+\]
+The inequality maximizes the scalar quadratics independently. Integration and the unit row and column norms of $W$ give
+\begin{equation}\label{eq-upper}
+ P_p(C)-P_p(C_1)-P_p(C_2)
+ \le\sum_{i,j}W_{ij}^2 g(a_i,b_j),\qquad
+ g(a,b)=(a+b)^p-a^p-b^p .
+\end{equation}
+\subsection*{The upper estimate in the basis of $X$}
+
+In that basis form the two column arrays
+\[
+ Z=\sqrt A\binom{\sqrt{R_0}}{\sqrt{R_1}},\qquad
+ V_1=\sqrt D\binom{\sqrt{R_0}}{-\sqrt{R_1}}.
+\]
+Their joint Gram matrix is $\Omega$. Apply \eqref{eq-upper} with $C_1=ZZ^{\mathsf T}$ and $C_2=V_1V_1^{\mathsf T}$. The nonzero eigenvalues of a rectangular Gram product are unchanged on reversing the factors. The columns of $Z$ are pairwise orthogonal with squared lengths $Ax_i$, and those of $V_1$ have squared lengths $Dx_j$. Normalize each nonzero column and complete the two orthonormal families arbitrarily. Additional eigenvectors contribute nothing because $g(a,0)=g(0,b)=0$. As $Z^{\mathsf T}V_1=\sqrt{AD}\,Y$ and $A^p+D^p=1$, we obtain
+\begin{equation}\label{eq-gram}
+ P_p(\Omega)-P_p(X)
+ \le\sum_{i,j:\,x_ix_j>0}\frac{Y_{ij}^2}{x_i x_j}\,g(Ax_i,Dx_j).
+\end{equation}
+This calculation also covers empty support. The formal proof transfers the same weights by matrix multiplication, using $Z(Z^{\mathsf T}Z)=(ZZ^{\mathsf T})Z$ and its counterpart for $V_1$.
+
+\subsection*{A matching lower estimate}
+
+Still in the eigenbasis of $X$, let $H=\rho Y$ and take
+\[
+ R_{ii}=\frac{x_i}{t+x_i},\qquad R_{ij}=0\ (i\ne j),\qquad
+ J_{ij}=\frac{tH_{ij}}{(t+x_i)(t+x_j)}.
+\]
+Then $(X+tI)J=H-HR$. Evaluate \eqref{eq-var} for $X\pm H$ at $R\pm J$ and add. The terms odd in the sign cancel. Subtracting $2K_t(X)$ leaves the lower bound
+\[
+ 2\Tr J^{\mathsf T}(X+tI)J
+ =\sum_{i,j}H_{ij}^2
+ \left(\frac{t^2}{(t+x_i)^2(t+x_j)}
+       +\frac{t^2}{(t+x_j)^2(t+x_i)}\right).
+\]
+For $x_i\ne x_j$ the parenthesis is the divided difference of
+$k_t'(z)=1-t^2/(t+z)^2$, and at equality it is $k_t''(x_i)$. Drop any terms with $x_ix_j=0$ before integration. For $z\in[x/2,2x]$, $x>0$, the two derivatives are bounded in absolute value by $(16/x)k_t(x/2)$ and $(8/x^2)k_t(x/2)$, respectively. Thus differentiation under the integral is valid and
+\begin{align}
+ &P_p(X+\rho Y)+P_p(X-\rho Y)-2P_p(X) \notag\\
+ &\hspace{13mm}\ge p\rho^2\sum_{i,j:\,x_ix_j>0}
+      Y_{ij}^2\,\frac{x_i^{p-1}-x_j^{p-1}}{x_i-x_j} .\label{eq-lower}
+\end{align}
+Use the continuous value at equal positive eigenvalues. Add the right side of \eqref{eq-gram} to the same sum with $i,j$ exchanged. The combined numerator from $g$ is precisely the left side of \eqref{eq-ratio-target}. That scalar inequality bounds the result by the right side of \eqref{eq-lower}, proving \eqref{eq-site}.
+
+\section{Two scalar inequalities and the passage to words}
+\label{sec-scalar}
+
+The comparison uses a single intermediate binary channel. Its contrast
+$\rho$ must be large enough for the matrix estimate and small enough
+for a classical inequality. We verify both requirements at
+\[
+ q_0=\frac{8025649}{10^8},\qquad
+ p=\frac{27}{17},\qquad r=\frac{27}{10},\qquad
+ \rho=\sqrt{\frac{57076222}{10^8}} .
+\]
+Put $a=1-q_0$, $b=q_0$, $c=a-b$, $A=a^{1/p}$ and $D=b^{1/p}$.
+Thus $1/p+1/r=1$ and $A^p+D^p=1$. All finite decimals in this
+section are exact rationals.
+
+\subsection*{A bound uniform in the eigenvalue ratio}
+
+The scalar estimate needed for a pair of positive eigenvalues $x,y$ is
+\begin{equation}\label{eq-ratio-target}
+ (Ax+Dy)^p+(Dx+Ay)^p-x^p-y^p
+ \le p\rho^2xy\,\frac{x^{p-1}-y^{p-1}}{x-y}.
+\end{equation}
+At $x=y$ the quotient denotes $(p-1)x^{p-2}$. Both sides are
+symmetric and homogeneous of degree $p$. Take $x=1$ and $y=z^{17}$
+with $0<z\le1$. Write $N(z)=\sum_{j=0}^9z^j$ and
+$H(z)=\sum_{j=0}^{16}z^j$. Cancelling $1-z$ gives the equivalent
+inequality
+\begin{equation}\label{eq-ratio-reduced}
+ (A+Dz^{17})^p+(D+Az^{17})^p-1
+ \le z^{27}+p\rho^2z^{17}\frac{N(z)}{H(z)}.
+\end{equation}
+At $z=1$ this agrees with the diagonal convention since
+$N(1)/H(1)=10/17=p-1$.
+
+\paragraph{Quadratic majorants.}
+Write $u=z^{17}$. For each row in the following table, the left side of
+\eqref{eq-ratio-reduced} is bounded above throughout $[l,h]$ by
+$Q(z)=C+U(u-s)+V(u-s)^2$.
+\[
+\begin{array}{c|rrrr}
+ {}[l,h]&s&C&U&V\\ \hline
+ {}[0,0.92]&0&0&0.906504691&0.828471\\
+ {}[0.92,0.97]&0.2&0.211262&1.193626&0.636507\\
+ {}[0.97,1]&0.5&0.622170&1.533540&0.512287
+\end{array}
+\]
+In each row $l^{17}\ge s$. For $t\ge0$,
+\[
+ (1+t)^p\le 1+pt+\frac{135}{289}t^2 .
+\]
+Indeed, the second derivative of the left side is at most
+$p(p-1)=270/289$. Equivalently, substituting $t=(1+w)^{17}-1$
+leaves a polynomial with nonnegative coefficients after subtraction,
+which is the check used in the formal proof.
+
+Use $X=A$ and $Y=D$ in the first row. In the remaining rows round
+both entries up to $X=0.948688198171$ and $Y=0.204281129362$.
+In the next table, $S_0,S_1$ bound $(X+Ys)^p$ and $(Y+Xs)^p$
+from above. The entries $d_0,d_1$ bound $Y/(X+Ys)$ and $X/(Y+Xs)$
+from above in the same order.
+\[
+\begin{array}{c|rrrr}
+ s&S_0&S_1&d_0&d_1\\ \hline
+ 0&a&b&0.215330105040&4.644032471995\\
+ 0.2&0.983445224802&0.227816764870&0.206439574009&2.407723369595\\
+ 0.5&1.081926617696&0.540242597602&0.194400017000&1.397955982777
+\end{array}
+\]
+The rounding and first-row ratios follow by taking twenty-seventh
+powers and using $A^{27}=a^{17}$, $D^{27}=b^{17}$. The remaining
+power bounds follow by taking seventeenth powers. For example,
+$X+Yu\le(X+Ys)(1+d_0(u-s))$. Applying the quadratic estimate to
+both powers gives the stated majorant since
+\[
+ S_0+S_1-1\le C,\qquad
+ p(S_0d_0+S_1d_1)\le U,\qquad
+ \frac{135}{289}(S_0d_0^2+S_1d_1^2)\le V .
+\]
+
+\paragraph{A finite polynomial check.}
+It remains to check that $Q$ lies below the right side of
+\eqref{eq-ratio-reduced}. Form
+\[
+ P(z)=(z^{27}-Q(z))H(z)+\frac{770528997}{850000000} z^{17} N(z).
+\]
+In row order, factor out $z^k$ for $k=17,0,0$. Set
+$d=50-k$ and $P(z)/z^k=\sum_{i=0}^d b_i(z-l)^i$ as a polynomial.
+Put $S_j=\sum_{i=0}^j b_i(h-l)^i$. For reproducibility, if
+$P(z)=\sum_i e_i z^i$, the complete check is the finite recursion
+\[
+ b_i=\sum_{m=i}^d \binom mi l^{m-i}e_{m+k},\qquad
+ S_{-1}=0,\qquad S_j=S_{j-1}+b_j(h-l)^j .
+\]
+Exact rational arithmetic gives the following lower bounds.
+\[
+\begin{array}{c|rrr}
+ {}[l,h]&[0,0.92]&[0.92,0.97]&[0.97,1]\\ \hline
+ d+1&34&51&51\\
+ \text{lower bound on }\min_{0\le j\le d} S_j &10^{-8}&0.059&0.221
+\end{array}
+\]
+For $v=(z-l)/(h-l)$, the polynomial $P(z)/z^k$ equals
+$(1-v)\sum_{j=0}^{d-1} S_j v^j+S_d v^d$. This proves $P\ge0$ on the
+entire interval. The identity and positivity of its coefficients in
+this representation are checked separately in each row. Since
+$H(z)\ge1$, this proves \eqref{eq-ratio-reduced} and hence
+\eqref{eq-ratio-target}.
+
+\subsection*{A binary dual inequality}
+
+Let $T_\rho$ have diagonal entries $(1+\rho)/2$ and off-diagonal
+entries $(1-\rho)/2$. The channel $B$ has diagonal entries $a$ and
+off-diagonal entries $b$. For every nonnegative two-vector $f$ there
+exists a nonnegative two-vector $d$ satisfying
+\begin{equation}\label{eq-binary-dual}
+ \sum_y d_y^r\le\sum_z f_z^r,\qquad
+ \sum_z T_\rho(z\mid x) f_z\le d_x^a d_{1-x}^b
+ \quad(x=0,1).
+\end{equation}
+For $f=0$ take $d=0$. Otherwise interchange the two symbols if needed
+and divide $f$ by its mean. By homogeneity it suffices to treat
+$f=(1+t/\rho,1-t/\rho)$ for $0\le t\le\rho$. The two entries after
+applying $T_\rho$ are $1+t$ and $1-t$.
+
+\paragraph{The scalar test.}
+Put $u=a^{1/r}$, $v=b^{1/r}$, $U=u^a v^b$, $V=v^a u^b$.
+The required numerical comparison is
+\begin{equation}\label{eq-scalar-cap}
+ \left(\frac{1+\rho}{2}\right)^p+\left(\frac{1-\rho}{2}\right)^p
+ \le 0.84844482134 < 0.8484448329\le U^p .
+\end{equation}
+Squaring bounds $\rho$ between $0.755488067410$ and $0.755488067411$.
+Taking seventeenth powers bounds the two terms from above by
+$0.812933232848$ and $0.035511588492$. For the last inequality use
+$\log(U^p)=(p/r)(a\log a+b\log b)$. At each of
+$x=1/a,16b,2,1/0.8484448329$ put $w=(x-1)/(x+1)$. Since
+$0\le w<1$, the logarithm series and a geometric tail give
+\[
+ 0\le \tfrac12\log x-\sum_{j=0}^{15}\frac{w^{2j+1}}{2j+1}
+ \le \frac{w^{33}}{1-w^2}.
+\]
+In particular $\log a\ge-0.083660441288$,
+$\log b=\log(16b)-4\log 2\ge-2.522527647969$ and
+$\log 0.8484448329\le-0.164350213628$.
+Substitution gives \eqref{eq-scalar-cap}. The difference between the
+logarithms of $U^p$ and the sum on the left exceeds $10^{-8}$,
+using $-\log t\ge1-t$ for $t>0$.
+
+\paragraph{Construction of the two entries.}
+Let $t_0=(U-V)/(U+V)$. We have $1/3\le v\le u\le1$, by taking
+twenty-seventh powers. Thus $1/3\le V\le U\le1$ and
+$0\le t_0\le1/2<\rho$. For $t\ge t_0$ choose
+$d=(1+t)(u,v)/U$. The two geometric means are $1+t$ and
+$(1+t)V/U\ge1-t$. H\"older's inequality for the first row of
+$T_\rho$, followed by \eqref{eq-scalar-cap}, gives
+$1+t\le U(\sum_z f_z^r)^{1/r}$. Since $u^r+v^r=1$, this proves
+the norm bound in \eqref{eq-binary-dual}.
+
+For $0\le t\le t_0$ choose
+\[
+ d_0=\frac{(1+t)^{a/c}}{(1-t)^{b/c}},\qquad
+ d_1=\frac{(1-t)^{a/c}}{(1+t)^{b/c}}.
+\]
+Both geometric means now agree exactly with their targets because
+$a^2-b^2=c$. At $t_0$ this gives the same pair as the first
+construction, since the two equations for $\log d_0,\log d_1$ have
+determinant $c>0$. Write $J_s(t)=(1+t)^s+(1-t)^s$ and
+$\beta=(r/c-r)/2$. Multiplication by $(1-t^2)^\beta$ reduces the
+norm bound to
+\begin{equation}\label{eq-chord}
+ J_{r/c}(t)\le J_r(t/\rho)(1-t^2)^\beta .
+\end{equation}
+
+To interpolate between $0$ and $t_0$, consider the chord in the
+variable $t^2$. If $G'(0)=0$ and $G'''\ge0$, then
+$[G(t)-G(0)]/t^2$ is increasing for $t>0$. Indeed the derivative has
+the sign of $tG'(t)-2[G(t)-G(0)]$, whose initial value and slope
+vanish and whose second derivative is $tG'''(t)$. For $s>2$,
+\[
+ J_s'''(t)=s(s-1)(s-2)\big[(1+t)^{s-3}-(1-t)^{s-3}\big].
+\]
+We have $2<r<3<r/c$ and $0<\beta<1$. The left side of
+\eqref{eq-chord} therefore lies below its chord and each factor on
+the right lies above its chord. The first right factor increases,
+the second decreases. The product of their chords dominates the
+chord of their product, since the difference is
+$-\lambda(1-\lambda)\Delta_1\Delta_2\ge0$ for interpolation weight
+$\lambda$ and endpoint increments $\Delta_i$. Both sides agree at
+zero and the norm bound holds at $t_0$ by the first construction.
+This proves \eqref{eq-chord} and \eqref{eq-binary-dual}.
+
+\subsection*{From two symbols to arbitrary word laws}
+
+Write $B_n=B^{\otimes n}$ and $T_n=T_\rho^{\otimes n}$ on binary
+words of length $n$. For any nonnegative array $w(x,y)$ set
+\[
+ m_x=\prod_y\left(\frac{w(x,y)}{B_n(y\mid x)}\right)^{B_n(y\mid x)},
+ \qquad W_y=\sum_x w(x,y).
+\]
+All channel probabilities are positive, so a zero entry in a row
+makes the corresponding $m_x$ zero. We claim
+\begin{equation}\label{eq-classical-words}
+ \sum_z\left(\sum_x T_n(z\mid x)m_x\right)^p
+ \le \sum_y W_y^p .
+\end{equation}
+
+\paragraph{Induction for the dual vectors.}
+For every $f\ge0$ on words there is a $d\ge0$ on words with
+\[
+ \sum_y d_y^r\le\sum_z f_z^r,\qquad
+ \sum_z T_n(z\mid x)f_z\le\prod_y d_y^{B_n(y\mid x)}
+ \quad\text{for every }x .
+\]
+At length zero the claim is equality. To pass from $n$ to $n+1$,
+write $i,j,k$ for initial bits and $X,Y,Z$ for suffixes. For each $Z$
+apply \eqref{eq-binary-dual} to $f_{kZ}$ as a function of $k$, giving
+$e_{jZ}$. For each $j$ apply the induction hypothesis to $e_{jZ}$ as
+a function of $Z$, giving $d_{jY}$. Summing the two norm inequalities
+gives $\sum_{j,Y}d_{jY}^r\le\sum_{k,Z}f_{kZ}^r$. For fixed $i,X$,
+\begin{align*}
+ \sum_{k,Z} T_\rho(k\mid i) T_n(Z\mid X) f_{kZ}
+ &\le \sum_Z T_n(Z\mid X)\prod_j e_{jZ}^{B(j\mid i)}\\
+ &\le \prod_j\left(\sum_Z T_n(Z\mid X)e_{jZ}\right)^{B(j\mid i)}\\
+ &\le \prod_{j,Y}d_{jY}^{B(j\mid i)B_n(Y\mid X)} .
+\end{align*}
+The middle step is H\"older with exponents $1/a$ and $1/b$.
+The last line is the required geometric mean for $n+1$.
+
+\paragraph{Return to the array.}
+Set $g_z=\sum_x T_n(z\mid x)m_x$ and take $f_z=g_z^{p-1}$ in the
+dual assertion. Then $g_z f_z=f_z^r=g_z^p$. Multiply the dual
+inequality for $x$ by $m_x$. The weighted arithmetic--geometric mean
+inequality gives
+\[
+ m_x\sum_z T_n(z\mid x) f_z\le
+ \prod_y\left(\frac{w(x,y)d_y}{B_n(y\mid x)}\right)^{B_n(y\mid x)}
+ \le\sum_y w(x,y)d_y .
+\]
+Sum over $x$ and apply Young's inequality to obtain
+\[
+ \sum_z g_z^p\le\sum_y W_y d_y
+ \le\frac1p\sum_y W_y^p+\frac1r\sum_z g_z^p .
+\]
+This gives \eqref{eq-classical-words} without a normalization or
+strict positivity assumption on $w$.
+
+\paragraph{Combining the two comparisons.}
+For a bit $x$ and a word $X$ use the positive matrices
+\[
+ v_x=(\sqrt A,(-1)^x\sqrt D)^{\mathsf T},\qquad
+ M_x=v_xv_x^{\mathsf T},\qquad M_X=\bigotimes_j M_{X_j}.
+\]
+The one-site matrix inequality \eqref{eq-site} for arbitrary positive semidefinite $R_0,R_1$ reads
+\[
+ \operatorname{Tr}\!\left[\left(\sum_i M_i\otimes R_i\right)^p\right]
+ \le 2^{p-1}\sum_k\operatorname{Tr}\!\left[
+       \left(\sum_i T_\rho(k\mid i)R_i\right)^p\right] .
+\]
+For the first bit take $R_i=\sum_X m_{iX}M_X$.
+After this step, each term on the right has the same form on one
+fewer bit, with nonnegative weights $\sum_i T_\rho(k\mid i)m_{iX}$.
+Iteration and \eqref{eq-classical-words} give
+\[
+ \operatorname{Tr}\!\left[\left(\sum_x m_x M_x\right)^p\right]
+ \le 2^{n(p-1)}\sum_z\left(\sum_x T_n(z\mid x)m_x\right)^p
+ \le 2^{n(p-1)}\sum_y W_y^p .
+\]
+At every stage positivity of the remaining matrices suffices,
+even when they arise from correlated weights.
+
+\section{From powers to entropy}\label{sec-entropy}
+
+For $q=q_0$ let $\delta=1/r=(p-1)/p$ and fix an arbitrary word law $P$. Set
+\[
+ V=B_nP,\quad L_x=\sum_y B_n(y\mid x)\ln V_y,\quad
+ \eta=Q_nP,\quad \Sigma=Q_nu_n=\operatorname{diag}(a,b)^{\otimes n}.
+\]
+All $V_y$ are positive. We have $\sum_xP_xL_x=-H(V)$. In the word comparison choose
+\[
+ w(x,y)=P_x B_n(y\mid x)V_y^{-\delta},\quad
+ W_y=V_y^{1/p},\quad m_x=P_x e^{-\delta L_x}.
+\]
+The last two identities follow by summation and weighted geometric averaging, respectively, also when $P_x=0$. With $\tau=\sum_xm_x Q_x$ we obtain
+\begin{equation}\label{eq-pin-input}
+ \Tr\!\left[\left(\Sigma^{-\delta/2}\tau\Sigma^{-\delta/2}\right)^p\right]
+ \le e^{(p-1)n\ln 2}.
+\end{equation}
+Indeed $\Sigma^{-\delta/2}Q_x\Sigma^{-\delta/2}=M_x$ letter by letter.
+
+\subsection*{Only $n+1$ sectors}
+
+Let $\Pi_l$ project onto the words of Hamming weight $l$, and put
+$\bar\eta=\sum_{l=0}^n\Pi_l\eta\Pi_l$. Pick an orthonormal eigenbasis $(v_j)$ of $\bar\eta$ inside these sectors. In this basis write $r_j,t_j,s_j$ for the diagonal entries of $\eta,\tau,\Sigma$, respectively. The first list is the spectrum of $\bar\eta$ and the last matrix is diagonal. We need the bound
+\begin{equation}\label{eq-overhead}
+ H(r)=S(\bar\eta)\le S(\eta)+\ln(n+1).
+\end{equation}
+To see this write $\eta=\sum_i\lambda_i u_i u_i^{\mathsf T}$ spectrally. Form a rectangular matrix with columns $\sqrt{\lambda_i}\Pi_lu_i$. Its product with its transpose is $\bar\eta$. The reverse product has the same entropy and diagonal $\lambda_i\|\Pi_lu_i\|^2$. By scalar concavity applied in an eigenbasis, diagonal entropy bounds matrix entropy from above. This diagonal distribution has first marginal $\lambda$ and at most $n+1$ possible second labels, giving \eqref{eq-overhead}.
+
+Each product letter has diagonal $\Sigma$ in the original basis. Since $\ln\Sigma$ is constant within each sector,
+\[
+ \sum_j r_j\ln s_j=\Tr(\eta\ln\Sigma)=\Tr(\Sigma\ln\Sigma)=-nh(q_0).
+\]
+Convexity of $z^p$ applied to diagonal entries in \eqref{eq-pin-input} gives
+$\sum_j(t_j/s_j^\delta)^p\le e^{(p-1)n\ln 2}$.
+\subsection*{A scalar inequality in the common basis}
+
+Put $b_{xj}=P_x\langle v_j,Q_xv_j\rangle$, so
+$\sum_x b_{xj}=r_j$, $\sum_j b_{xj}=P_x$ and
+$t_j=\sum_x b_{xj}e^{-\delta L_x}$. For $r_j>0$, concavity of the logarithm gives
+\[
+ r_j\ln t_j \ge r_j\ln r_j-\delta\sum_x b_{xj}L_x.
+\]
+Apply $\ln z\le z-1$ to
+$z=(t_j/s_j^\delta)^p e^{-(p-1)n\ln2}/r_j$. Using $p\delta=p-1$ yields
+\[
+ (p-1)\left(r_j\ln r_j-r_j\ln s_j-\sum_x b_{xj}L_x-r_j n\ln2\right)
+ \le (t_j/s_j^\delta)^p e^{-(p-1)n\ln2}-r_j .
+\]
+When $r_j=0$ both sides vanish. Summing over $j$ gives
+$H(V)-H(r)+nh(q_0)\le n\ln 2$. Together with \eqref{eq-overhead} this proves
+\[
+ F_n(P)\le n(\ln2-h(q_0))+\ln(n+1).
+\]
+Apply this bound to $k$ independent copies of the entire $n$-bit word law. Both output entropies add under products. Dividing by $k$ leaves the error $\ln(nk+1)/k$, which vanishes. This proves \eqref{eq-max} at $q_0$.
+
+\subsection*{Decreasing the error}
+
+At any $q$ the assertion \eqref{eq-max} compares two deficits from the respective uniform-input outputs,
+\[
+ nh(q)-S(Q_nP)\le n\ln2-H(B_nP).
+\]
+As $q$ decreases from $q_0$, the right side increases weakly since extra independent flips recover the channel at $q_0$. For the left side average the side ensemble over all input translations. Its average is $Q_nu_n$ and every translated state has entropy $S(Q_nP)$. Thus the left side is the entropy of the average minus the average entropy.
+
+The higher-error pair of letters can be mapped isometrically to the lower-error letters tensored with two unit vectors of overlap $(1-2q_0)/(1-2q)$. Their Gram matrices agree. Discarding that extra system cannot increase the ensemble information. The formal proof uses the equivalent Gram representation and convexity of the binary entropy gap under averaging over signs. Tensoring the map gives the required inequality on words. This includes $q=0$ and completes the proof on the original interval. The same pinching and degradation argument applies at every endpoint where the word-power inequality holds. We now extend that inequality.
+
+
+\section{A shifted spectral dual and signed fourth-order correction}\label{sec-sharp}
+The original comparison factors the two outputs through a third binary channel. The following direct comparison uses a spectral dual and a shift of its center instead. All matrix estimates hold in arbitrary finite dimension and permit repeated signs and noncommuting coefficients. We give the successive parameter choices and estimates in detail. Local equation tags beginning S, C, P, G or B refer to the corresponding five stages; references to a numbered formula within a stage use its local number. This section uses \(p\) for the power order and \(r=p/(p-1)\) for its conjugate. The symbol \(P_l\) denotes a positive matrix atom, not a probability law.
+
+\subsection{Direct spectral array comparison}\label{sec-direct}
+
+\subsubsection*{1. The matrix-array test}
+
+Work at \(q=73/800\). Write \(a=1-q,\ b=q,\ c=1-2q,\ p=31/23,\ e=p-1=8/23,\ r=p/e=31/8,\ A=a^{1/p},\ D=b^{1/p}\). For signs \(i,y\in\{-1,1\}\), put
+\[
+ B_{yi}=(1+ciy)/2,\qquad
+ M_i=\begin{pmatrix}A&i\sqrt{AD}\\i\sqrt{AD}&D\end{pmatrix}.
+\]
+Take arbitrary positive semidefinite matrices \(P_l\) of the same finite size, with a sign \(i_l\) and nonnegative weights \(w_{ly}\) on each label \(l\). Set
+\[
+ m_l=\prod_y (w_{ly}/B_{yi_l})^{B_{yi_l}},\quad
+ R_l=m_lP_l,\quad W_y=\sum_l w_{ly}P_l,\quad
+ X=\sum_l R_l,\quad Y=\sum_l i_l R_l .
+\]
+We prove
+\[
+ \boxed{\quad
+ \operatorname{Tr}\left(\sum_l M_{i_l}\otimes R_l\right)^p
+ \le 2^{p-1}\sum_y\operatorname{Tr}W_y^p .
+ \quad} \tag{S1}
+\]
+Take positive weights by continuity and omit zero matrices. Restrict to the support of \(X\), the zero case being immediate. Let \(x_i>0\) denote the eigenvalues of \(X\) and use this eigenbasis throughout. Then \(J=X^{-1/2}YX^{-1/2}\) is a Hermitian contraction.
+
+
+\subsubsection*{2. A paired power inequality}
+
+For \(d\in(1,2)\cup(3,4)\), positive diagonal matrices \(U,V\), a contraction \(C\), and \(0\le h\le1\), write
+\[
+ Z=\begin{pmatrix} U&h\sqrt U C\sqrt V\\ h\sqrt V C^*\sqrt U& V\end{pmatrix},\quad
+ R_d(x,y;h)=\lambda_+^d+\lambda_-^d-x^d-y^d ,
+\]
+where \(\lambda_\pm\) are the two eigenvalues of
+\(\begin{pmatrix}x&h\sqrt{xy}\\h\sqrt{xy}&y\end{pmatrix}\).
+Then
+\[
+ \operatorname{Tr} Z^d-\operatorname{Tr} U^d-\operatorname{Tr} V^d
+ \le\sum_{ij}|C_{ij}|^2 R_d(U_i,V_j;h). \tag{S2}
+\]
+
+Indeed let \(m=1\) for \(1<d<2\) and \(m=3\) for \(3<d<4\). By scaling, \(x^d\) is a positive constant times
+\[
+ \int_0^\infty t^{d-1}
+ \left[-\ln(1+x/t)+\sum_{\nu=1}^m\frac{(-1)^{\nu-1}}{\nu}(x/t)^\nu\right]dt .
+\]
+The bracket has derivative \(s^m/(1+s)\) in \(s=x/t\). This gives positivity and convergence. At each fixed \(t>0\), subtract the block diagonal integrand. The trace of each polynomial term of degrees one through three changes by the sum over \(i,j\) with weights \(|C_{ij}|^2\) of the corresponding scalar pair changes. Indeed the changes in the traces of the first three powers are zero, \(2h^2\sum_{ij}|C_{ij}|^2 U_i V_j\), and \(3h^2\sum_{ij}|C_{ij}|^2 U_i V_j(U_i+V_j)\).
+
+For the log determinant use the Schur complement with \(U'=U(U+tI)^{-1},V'=V(V+tI)^{-1}\). Its negative log increment is the sum over \(k\ge1\) of
+\[
+ \frac{h^{2k}}k\|\sqrt{U'}C\sqrt{V'}\|_{2k}^{2k}
+ \le\frac{h^{2k}}k\sum_{ij}|C_{ij}|^2(U'_iV'_j)^k .
+\]
+Interpolate \((U')^{kz/2}C(V')^{kz/2}\) by the three-lines interpolation theorem for Schatten norms: on \(\Re z=0\) the norm is at most one, and on \(\Re z=1\) the Hilbert--Schmidt norm squared is \(\sum_{ij}|C_{ij}|^2(U'_iV'_j)^k\). At \(z=1/k\), interpolation gives the displayed Schatten \(2k\) bound. Summing gives precisely the weighted scalar negative log increments. Combine the compensating polynomial terms \textbf{before} integration, so there is no separation of divergent integrals. This proves (2), including \(h=1\).
+
+The left side of (1), by (2) with \(h=1\), \(U=AX,V=DX,C=J\), is at most
+\[
+ \operatorname{Tr}X^p+\tfrac12\sum_{ij}|J_{ij}|^2
+ \left[(Ax_i+Dx_j)^p+(Dx_i+Ax_j)^p-x_i^p-x_j^p\right]. \tag{S3}
+\]
+
+
+\subsubsection*{3. A dual with variable spectral gain}
+
+Set
+\[
+ \alpha=13/46,\quad \beta=43/46,\quad k=409/500,\quad
+ u=k\alpha/\beta,\quad \kappa=18066/100000 .
+\]
+In particular \(1+\alpha-\beta=e\). Write \(S=X^e\), and take the following Hermitian perturbation of \(S\),
+\[
+ T=k\,\mathrm d[Z\mapsto Z^{\alpha/\beta}]_{Z=X^\beta}[Y],
+ \qquad T_{ij}=k\frac{x_i^\alpha-x_j^\alpha}{x_i^\beta-x_j^\beta}Y_{ij},
+\]
+taking the continuous divided difference at equality. This derivative is a positive map. For \(0<\theta<1\), differentiate the integral proportional to \(\int_0^\infty t^{\theta-1} Z(Z+tI)^{-1}dt\) to get a positive integral of \(Y\mapsto (Z+tI)^{-1}Y(Z+tI)^{-1}\). Applying the derivative to \(X\) and scaling gives \(uS\), so \(-uS\le T\le uS\) and \(S\pm T\) are positive. Put \(C=S^{-1/2}TS^{-1/2}/u\), a Hermitian contraction. The block with both diagonal blocks \(S\) and off-diagonal \(T\) is unitarily equivalent to \((S+T)\oplus(S-T)\), hence (2) gives
+\[
+ \frac12\sum_y\operatorname{Tr}(S+yT)^r
+ \le\operatorname{Tr}X^p+
+ \tfrac12\sum_{ij}|C_{ij}|^2 R_r(x_i^e,x_j^e;u). \tag{S4}
+\]
+
+For each label put \(d_l=\operatorname{Tr}R_l S\), \(z_l=\operatorname{Tr}R_l T/d_l\). Then \(|z_l|\le u\). Weighted AM–GM gives
+\[
+ \sum_y\operatorname{Tr}W_y(S+yT)
+ \ge\sum_l d_l f(i_l z_l),\qquad f(t)=(1+t)^a(1-t)^b.
+\]
+Here \(f(t)\ge1+ct-\kappa t^2\) on \([-u,u]\). Indeed \(u<c\), \(f\) is increasing there and \(-f''(t)=(1-c^2)f(t)/(1-t^2)^2\). In the integral Taylor remainder the largest loss divided by \(t^2\) occurs at \(u\). The script verifies the scalar bound there by raising both positive sides to power 800.
+
+We use the symmetric logarithmic derivative bound in the following normalization,
+\[
+ \sum_l d_l z_l^2\le \sum_{ij}
+ \frac{2x_i x_j}{x_i^p+x_j^p}|T_{ij}|^2. \tag{S5}
+\]
+For completeness let \(E_l=X^{-1/2}R_lX^{-1/2}\), \(G=X^p\), \(N=\sqrt X T\sqrt X\), and solve \(GL+LG=2N\). Then \(\sum_l E_l=I\), \(d_l=\operatorname{Tr}E_l G\) and \(d_l z_l=\operatorname{Tr}E_l N\). Taking the real part of \(\operatorname{Tr} E_l L G\) and applying Hilbert–Schmidt Cauchy–Schwarz gives \(d_l z_l^2\le\operatorname{Tr}E_l LGL\). Summation gives (5) by the entries of \(L\).
+
+Young's trace inequality on \(2W_y,S+yT\), averaged over signs, now gives
+\[
+ 2^{p-1}\sum_y\operatorname{Tr}W_y^p
+ \ge \operatorname{Tr}X^p+pc\operatorname{Tr}YT
+ -p\kappa\sum_{ij}\frac{2x_i x_j|T_{ij}|^2}{x_i^p+x_j^p}
+ -\frac{p-1}2\sum_{ij}|C_{ij}|^2R_r(x_i^e,x_j^e;u). \tag{S6}
+\]
+
+
+\subsubsection*{4. The scalar comparison}
+
+For a pair let \(x_i\ge x_j\) by symmetry, \(z=x_j/x_i\), \(y=z^e\), and
+\[
+ \mu=k\frac{1-z^\alpha}{1-z^\beta},\quad
+ P(z)=\frac{(A+Dz)^p+(D+Az)^p-1}{p z},\quad
+ H(y)=\frac{R_r(1,y;u)}{r u^2y}.
+\]
+Take \(\mu=u\) at \(z=1\). Then \(T_{ij}=x_i^e\sqrt z\,\mu J_{ij}\), \(C_{ij}=\sqrt{z/y}\,\mu J_{ij}/u\). Dividing the scalar comparison of (6) against (3) by \(p x_i^p z/2\) after factoring out \(|J_{ij}|^2\), the sufficient inequality is exactly
+\[
+ 2c\mu+y/p-P(z)-\mu^2\big[H(y)+4\kappa z/(1+z^p)\big]>0 . \tag{S7}
+\]
+This is the strict inequality certified by spectral.py.
+
+Here are all monotonicities used by the certificate. The function \(\mu\) decreases as \(z\) increases, since up to a factor it is a secant slope of the concave function \(t^{\alpha/\beta}\) with right endpoint one. The function \(P\) increases since it is a sum of secant slopes of convex functions, using \(A^p+D^p=1\). The function \(z/(1+z^p)\) increases on \([0,1]\) because \(p<2\).
+
+To see that \(H\) increases, use unit vectors \(v,w\) with \(|\langle v,w\rangle|=u\). The two eigenvalues in \(R_r(1,y;u)\) are those of \(U(y)=vv^*+yww^*\) on their span. For \(y>0\) the second derivative of \(\operatorname{Tr} U(y)^r\) in an eigenbasis with eigenvalues \(\lambda_i\) is
+\[
+ r(r-1)\sum_{ij}|w_i|^2|w_j|^2
+ \int_0^1(t\lambda_i+(1-t)\lambda_j)^{r-2}dt
+ \ge r(r-1)(y+u^2)^{r-2}.
+\]
+The inequality is Jensen since \(r>3\). Thus \(R_r(1,y;u)\) is convex in \(y\), vanishes at zero and is nonnegative. The latter also follows from the diagonal entries of the two-by-two matrix and convexity. Its ratio to \(y\) is nondecreasing.
+
+The certificate subdivides the interval \(0\le x\le1\) dyadically with \(z=x^{46},\ y=x^{16}\). Thus \(z^\alpha=x^{13}, z^\beta=x^{43}\). For each closed cell it uses the right endpoint to bound \(P,H,z/(1+z^p)\) above and \(\mu\) below, and the left endpoint for the opposite bound on \(\mu\) and the lower bound on \(y\). Fractional powers are enclosed from above by scaling to a dyadic integer and taking exact integer roots. The two eigenvalues use opposite outward endpoints for their common discriminant. Both terms subtracted from their power sum, \(1\) and \(y^r=z^p=zy\), are exact. The 3211 accepted cells cover the entire interval and have maximum depth 20.
+
+
+\subsubsection*{5. From the array test to unrestricted means}
+
+For a nonnegative array \(w(i,x;y,z)\) with the first input and output letters separated from the remaining words, set \(b_{ixy}\) equal to the remaining output geometric mean at input \(x\) of \(w(i,x;y,\cdot)\) divided entrywise by its conditional probabilities. The whole geometric mean \(m_{ix}\) is the geometric mean of \(b_{ixy}/B_{yi}\) with weights \(B_{yi}\). Apply (1) with labels \((i,x)\), weight \(b_{ixy}\) and coefficient the product of the remaining \(M\) letters at \(x\). For each \(y\), superadditivity of the remaining geometric mean gives
+\[
+ \sum_{i,x}b_{ixy}M_x
+ \ \le\sum_x m_x\big(\sum_i w(i,\cdot;y,\cdot)\big)M_x .
+\]
+Use monotonicity of the trace of a positive power and induct on the remaining length. This proves \(\|M(m)\|_p\le 2^{n/r}\|W\|_p\) for every array with the word definitions of Section~4.
+
+The fixed-length comparison and the word-entropy argument of Section~\ref{sec-entropy} give global maximality at uniform for \(q=73/800\). The same degradation gives the conclusion for smaller \(q\), including zero. Applying the other results cited in the theorem gives the rate conclusion. The scalar check is exact arithmetic. The matrix argument and its connection to the source theorem are written proofs.
+
+
+\subsection{A shifted center and the fourth moment}\label{sec-shift}
+
+\subsubsection*{1. What changes}
+
+Use Section~\ref{sec-direct}, parts 1--3 for the matrix-array statement (1), the notation \(X,Y,R_l,W_y,M_i\), the quantum upper bound (3) and the paired trace estimate (4) there. Reset the parameters to
+\[
+\begin{gathered}
+ q=183/2000,\quad c=1-2q=k,\quad p=27/20,\quad e=p-1=7/20,\\
+ r=27/7,\quad\alpha=17/60,\quad\beta=14/15,\quad u=k\alpha/\beta<.25 .
+\end{gathered}
+\]
+As before \(S=X^e\) and
+\[
+ T_{ij}=k\frac{x_i^\alpha-x_j^\alpha}{x_i^\beta-x_j^\beta}Y_{ij},
+ \qquad -uS\le T\le uS .
+\]
+Here \(1+\alpha-\beta=e\). Work on the support of \(X\), with \(s_i=x_i^e\) the eigenvalues of \(S\). Set
+\[
+ \gamma=r-3=6/7,\quad d=(r-2)/2=13/14,\qquad
+ v=.35,\quad \nu=.17,\quad h=1-\nu v^2,\quad K=.174.
+\]
+Solve the Lyapunov equation
+\[
+ SR+RS=2T^2.
+\]
+In the two Young tests replace \(S\pm T\) by \(S-\nu R\pm T\). The decrease in the dual power cost cancels the linear cost of the shift and \textbf{pays for a fourth-order AM–GM remainder}. The conclusion is exactly (6) of spectral comparison with \(\kappa=K\) at the reset parameters. This smaller loss makes its scalar test valid.
+
+
+\paragraph{Spectral norm bound}
+
+We need \(\|TS^{-1}\|_\infty\le v\). Put \(J=X^{-1/2}YX^{-1/2}\), a contraction. The integral for the derivative of a fractional power gives, with \(\theta=\alpha/\beta\),
+\[
+ TS^{-1}=\frac{k\sin(\pi\theta)}\pi\int_0^\infty
+ t^\theta\frac{X^{1/2}}{X^\beta+tI}J\frac{X^{1/2-e}}{X^\beta+tI}\,dt .
+\]
+Apply scalar Cauchy–Schwarz in a matrix element between unit vectors. Split the power \(t^\theta\) into \(t^{a_1/2}t^{a_2/2}\), where \(a_1=1-1/\beta\), \(a_2=1-(1-2e)/\beta\). Each squared integral reduces by scaling to
+\(I(a_j)=\int_0^\infty t^{a_j}/(1+t)^2\,dt=\pi a_j/\sin(\pi a_j)\)
+by the beta integral, with \(|a_j|<1\). Thus the norm is at most \(k\sin(\pi\theta)\sqrt{I(a_1)I(a_2)}/\pi<v\). The certificate uses the elementary bounds \(3.14159<\pi<22/7\) and alternating sine polynomials.
+
+Hence \(T^2\le v^2 S^2\) and \(0\le R\le v^2S\) by positivity of the Lyapunov inverse \(A\mapsto\int_0^\infty e^{-tS}Ae^{-tS}dt\). In particular all shifted tests are positive definite since \(h>u\).
+
+
+\subsubsection*{2. The gain from the center shift}
+
+Define the fourth-order quantity
+\[
+ Q=\sum_{ij}\frac{s_i^\gamma+s_j^\gamma}{s_i+s_j}|(T^2)_{ij}|^2
+\]
+and \(L(w)=\frac12\sum_\pm\operatorname{Tr}(S-wR\pm T)^r\). We show
+\[
+ \frac{L(0)-L(\nu)}r\ge \nu\operatorname{Tr}XR+.22 Q. \tag{CA}
+\]
+
+\textbf{First derivative.} Put \(G=\tfrac12\sum_\pm(S\pm T)^{2+\gamma}-S^{2+\gamma}\). Then \(-L'(0)/r=\operatorname{Tr}XR+\operatorname{Tr}RG\). Represent
+\[
+ x^{2+\gamma}=c_\gamma\int_0^\infty z^{\gamma-1}\frac{x^3}{x+z}\,dz,
+ \qquad c_\gamma=\sin(\pi\gamma)/\pi.
+\]
+At fixed \(z\), use \(x^3/(x+z)=x^2-zx+z^2-z^3/(x+z)\). With \(B=S+zI\), the paired inverse increment is
+\[
+ \tfrac12\big[(B+T)^{-1}+(B-T)^{-1}\big]-B^{-1}
+ = B^{-1}T(B-TB^{-1}T)^{-1}TB^{-1}
+ \le z^{-1}B^{-1}T^2B^{-1}.
+\]
+Indeed \(TS^{-1}T\le u^2S\), so \(B-TB^{-1}T\ge zI\). Integrating after pairing with \(R\ge0\) gives
+\[
+ \operatorname{Tr}RG\ge
+ \sum_{ij}\frac{2|(T^2)_{ij}|^2}{s_i+s_j}\,c_\gamma\int_0^\infty
+ z^{\gamma-1}\left[1-\frac{z^2}{(s_i+z)(s_j+z)}\right]dz
+ \ge (1+\gamma) Q.
+\]
+The last step uses the arithmetic mean of the two squared reciprocal factors to upper bound their product, followed by
+\(c_\gamma\int z^{\gamma-1}[1-z^2/(s+z)^2]dz=(1+\gamma)s^\gamma\)
+over the positive ray, by the beta integral. These differences are integrable at zero and infinity.
+
+\textbf{Second derivative.} For \(A_\pm=S-wR\pm T\), \(0\le w\le\nu\), the divided difference formula for the trace Hessian gives
+\[
+ L''(w)/r\le(r-1)\operatorname{Tr}R^2\left(\tfrac12\sum_\pm A_\pm^{r-2}\right).
+\]
+Indeed the derivative of \(x^{r-1}\) is convex, so its integral average on an interval is at most the mean of its endpoint values. By operator concavity and monotonicity of the power \(d\),
+\[
+ \tfrac12\sum_\pm(A_\pm^2)^d
+ \le [S^2+(1-2w)T^2+w^2R^2]^d
+ \le [(1+v^2)S^2+w^2R^2]^d .
+\]
+For positive semidefinite \(A,B\) we use
+\[
+ \operatorname{Tr}B(A+B)^d\le\operatorname{Tr}BA^d+\operatorname{Tr}B^{1+d}.
+\]
+To prove this, in the positive integral of \(x/(x+z)\) for \(x^d\), compare the inverse differences after tracing against \(B\). For \(C=B^{1/2}(A+zI)^{-1}B^{1/2}\le B/z\),
+\[
+ \operatorname{Tr}B[(A+zI)^{-1}-(A+B+zI)^{-1}]
+ =\operatorname{Tr}C^2(I+C)^{-1}
+ \le\operatorname{Tr}(B/z)^2(I+B/z)^{-1}.
+\]
+The last step uses eigenvalue monotonicity of the increasing scalar function. This gives the claim by integration. Apply it with \(B=w^2R^2\), dividing by \(w^2\) for positive \(w\) and using continuity. Also
+\[
+ \operatorname{Tr}R^r\le v^{2(r-2)}\operatorname{Tr}R^2 S^{r-2},
+ \qquad \operatorname{Tr}R^2 S^{r-2}\le2Q.
+\]
+The first follows by scalar Jensen for \(x^{r-2}\) on each eigenvector of \(R\) and \(R\le v^2 S\). The second follows by inserting \(R_{ij}=2(T^2)_{ij}/(s_i+s_j)\) and using \(s_i^{1+\gamma}+s_j^{1+\gamma}\le(s_i+s_j)(s_i^\gamma+s_j^\gamma)\). Therefore
+\[
+ L''(w)/r\le 2(r-1)(1+v^2+\nu v^2)Q
+\]
+using \((1+v^2)^d\le1+v^2\) and \((wv^2)^{r-2}\le\nu v^2\). Taylor's bound gives (A), since
+\((r-2)\nu-(r-1)(1+v^2+\nu v^2)\nu^2>.22\).
+
+
+\subsubsection*{3. Transferring the fourth moment to the labels}
+
+Write \(E_l=X^{-1/2}R_lX^{-1/2}\), \(d_l=\operatorname{Tr}R_l S\) and \(z_l=\operatorname{Tr}R_l T/d_l\). Here \(R_l=m_lP_l\) are the original label matrices, distinct from the shift matrix \(R\). As before \(\sum E_l=I\), \(d_l=\operatorname{Tr}E_l S^r\) and \(|z_l|\le u\). The crucial estimate is
+\[
+ \boxed{\sum_l d_l z_l^4\le Q.} \tag{CB}
+\]
+Define positive matrices \((F_l)_{ij}=2\sqrt{s_i s_j}(E_l)_{ij}/(s_i+s_j)\). Positivity follows by the Lyapunov inverse, and \(\sum F_l=I\), with unchanged diagonals. Then
+\[
+ d_l z_l=\operatorname{Tr} E_l S^{(r-1)/2} T S^{(r-1)/2}
+ =\operatorname{Re}\operatorname{Tr} F_l S^{r/2}T S^{(r-2)/2}.
+\]
+The real part averages the two powers in opposite orders, canceling the Schur multiplier. Hilbert–Schmidt Cauchy–Schwarz, using \(\operatorname{Tr}F_l S^r=d_l\), yields
+\[
+ d_l z_l^2\le \operatorname{Tr} F_l S^{(r-2)/2} T^2 S^{(r-2)/2}.
+\]
+Multiply by \(z_l^2\), sum and set \(F=\sum_l z_l^2 F_l\). Weighted Cauchy–Schwarz on matrix entries gives
+\[
+ \left(\sum_l d_l z_l^4\right)^2\le Q
+ \sum_{ij}\frac{(s_i s_j)^{r-2}(s_i+s_j)}{s_i^\gamma+s_j^\gamma}|F_{ij}|^2
+ \le Q\operatorname{Tr} S^r F^2.
+\]
+The scalar weight is at most \((s_i^r+s_j^r)/2\). After dividing by the common geometric scale this is \(\cosh x\le\cosh(\gamma x)\cosh(rx)\) with \(x=\tfrac12\ln(s_i/s_j)\). Since \(F^2\le\sum_l z_l^4F_l\), as seen by expanding \(\sum_l(z_l^2I-F)F_l(z_l^2I-F)\), (B) follows.
+
+
+\subsubsection*{4. Restoring the comparison}
+
+For \(f(x)=(1+x)^{1-q}(1-x)^q\) and \(h\le h_l=1-\nu\operatorname{Tr}R_l R/d_l\le1\), weighted AM–GM gives
+\[
+ \sum_y\operatorname{Tr}W_y(S-\nu R+yT)\ge
+  \sum_l d_l h_l f(i_l z_l/h_l)
+ \ge\sum_l d_l(h_l+c i_l z_l-Kz_l^2-.22 z_l^4). \tag{CC}
+\]
+The remainder divided by \(z_l^2\) is bounded by
+\[
+ B(z)=\frac{h}{z^2}[1+cz/h-f(z/h)],\quad z=|z_l|\le.25.
+\]
+Indeed \((1+cx-f(x))/x^2\) is the weighted integral of \(-f''(tx)\) against \((1-t)dt\) on \([0,1]\), with \(-f''(x)=(1-c^2)(1+x)^{-1-q}(1-x)^{-2+q}\). This is log convex, larger on the positive side than on the negative side at fixed magnitude, and increasing on the positive side. Thus replacing \(h_l\) by \(h\) suffices and \(B\) is convex. On ten equal cells of \([0,.25]\), the certificate bounds each endpoint of \(B\) by the tangent of \(K+.22z^2\) at the cell midpoint. It uses the limit at zero and raises positive sides to power 2000 elsewhere. Convexity proves (C).
+
+In Young's trace inequality, the right side of the matrix-array test is at least \(p\) times the first expression in (C) minus \((p-1)L(\nu)\). The shift costs \(p\nu\operatorname{Tr}XR\) in (C), canceled by (A) since \((p-1)r=p\). The remaining \(.22pQ\) pays for the fourth moment by (B). Hence
+\[
+ 2^{p-1}\sum_y\operatorname{Tr}W_y^p
+ \ge p\operatorname{Tr}X^p+pc\operatorname{Tr}YT-pK\sum_l d_l z_l^2-(p-1)L(0).
+\]
+Apply the unshifted spectral dual power estimate and the symmetric logarithmic derivative estimate of spectral comparison (4)–(5). This gives exactly (6) there with \(\kappa=K=.174\).
+
+The sufficient scalar inequality is now spectral comparison (7), with the reset parameters. Its monotonicity proof applies since \(3<r<4\) and \(1<p<2\). Using \(z=x^{60}\), the certificate checks all ratios on 1290 intervals of maximum bisection depth 17. The bounds for fractional powers are outward integer comparisons. This proves the one-site test. Iterating and passing to entropy as in Section~\ref{sec-direct}, part 5 proves the theorem. This is a sufficient intermediate endpoint, not an optimal boundary.
+
+The previous centered Young tests have a specific loss already at equal eigenvalues. For one scalar, one occupied sign and normalized geometric mean one, the best Young lower bound with tests \(1\pm u\) is \(p f(u)-(p-1)[(1+u)^r+(1-u)^r]/2\). It can be smaller than the actual optimized right side because the Young optimizer need not have arithmetic mean one. The shift above addresses this loss without changing the dual action at first order.
+
+
+\subsection{Refined center: the formal endpoint 9.175\%}\label{sec-refined}
+
+\subsubsection*{1. The shift}
+
+Use
+\[
+\begin{gathered}
+ q=367/4000,\quad k=c=1-2q,\quad p=23/17,\quad e=6/17,\\
+ r=23/6,\quad\alpha=29/102,\quad\beta=95/102,\quad u=k\alpha/\beta<1/4,
+\end{gathered}
+\]
+\[
+ \gamma=r-3=5/6,\quad d=(r-2)/2,\quad
+ v=.36,\quad \nu=.4,\quad h=1-\nu v^2,\quad K=.169 .
+\]
+Keep \(S,T\) of center-shift argument with these parameters. In the derivative Cauchy–Schwarz proof the integral powers are \(a_1=1-1/\beta\), \(a_2=1-(1-2e)/\beta\), whose sum is \(2\alpha/\beta\). The accompanying rational certificate gives \(\|TS^{-1}\|_\infty<v\).
+
+In the eigenbasis of \(S\) replace the shift matrix and fourth-order quantity by
+\[
+ R_{ij}=\frac{s_i^\gamma+s_j^\gamma}{s_i^{1+\gamma}+s_j^{1+\gamma}}(T^2)_{ij},\qquad
+ Q=\operatorname{Tr}R^2 S^{r-2}
+ =\sum_{ij}\frac{(s_i^\gamma+s_j^\gamma)^2}{2(s_i^{1+\gamma}+s_j^{1+\gamma})}|(T^2)_{ij}|^2.
+\]
+This matches exactly the Hessian cost in Section~\ref{sec-shift}, part 2. To see positivity let \(R^0\) denote the original Lyapunov solution \(SR^0+R^0 S=2T^2\). Then \(R=L\circ R^0\) entrywise, with
+\[
+ L_{ij}=\tfrac12\left[1+\frac{\cosh((1-\gamma)x)}{\cosh((1+\gamma)x)}\right],\qquad x=\tfrac12\ln(s_i/s_j).
+\]
+This kernel is positive semidefinite with diagonal one. Indeed, for \(0<a<b\) the Euler product for \(\cosh\) writes \(\cosh(ax)/\cosh(bx)\) as a limit of products of factors
+\[
+ \frac{1+a^2x^2/t^2}{1+b^2x^2/t^2}
+ =\frac{a^2}{b^2}+\left(1-\frac{a^2}{b^2}\right)\frac{1}{1+b^2x^2/t^2},\qquad t=(2j+1)\pi/2,\quad j\ge0 .
+\]
+Each is positive definite on differences since \(1/(1+y^2)=\int_0^\infty e^{-v}\cos(vy)\,dv\). Apply the Schur product theorem and take the limit. Hence \(0\le R\le v^2 S\) and \(SR+RS=2L\circ T^2\ge0\).
+
+
+\subsubsection*{2. Dual power gain and moment transfer}
+
+Use \(L(w)\) for the paired trace as in Section~\ref{sec-shift}, part 2, separately from the kernel above. Its first derivative bound is unchanged with the new \(Q\). In fact, after integrating the two squared reciprocal bounds in that section,
+\[
+ \operatorname{Tr}RG\ge(1+\gamma)\sum_{ij}
+ \frac{s_i^\gamma+s_j^\gamma}{2}R_{ij}(T^2)_{ji}
+ =(r-2)Q .
+\]
+All products in this sum are nonnegative. In the second derivative bound use
+\[
+ (S-wR)^2+T^2\le S^2+T^2+w^2 R^2\le(1+v^2)S^2+w^2 R^2 .
+\]
+The trace subadditivity argument there now gives
+\(L''(w)/r\le(r-1)(1+v^2+\nu v^2)Q\), since \(\operatorname{Tr}R^2 S^{r-2}=Q\) exactly. Consequently
+\[
+ [L(0)-L(\nu)]/r\ge \nu\operatorname{Tr}XR+
+ [(r-2)\nu-(r-1)(1+v^2+\nu v^2)\nu^2/2]Q
+ \ge \nu\operatorname{Tr}XR+(.36+\nu/4)Q . \tag{P1}
+\]
+
+The fourth-moment transfer (B) of center-shift argument still holds. Use the new weights from \(Q\) in its entrywise Cauchy–Schwarz. The coefficient of \(|F_{ij}|^2\) on the second factor is
+\[
+ (s_is_j)^{r-2}\frac{2(s_i^{1+\gamma}+s_j^{1+\gamma})}{(s_i^\gamma+s_j^\gamma)^2}
+ \le (s_i^r+s_j^r)/2,
+\]
+equivalent to \(\cosh((1+\gamma)x)\le\cosh(rx)\cosh^2(\gamma x)\). Writing \(z_l=\operatorname{Tr}R_l T/d_l\), \(b_l=\operatorname{Tr}R_l R/d_l\), we thus have
+\[
+ \sum_l d_l z_l^4\le Q,\qquad \sum_l d_l b_l^2\le Q,\qquad
+ \sum_l d_l b_l z_l^2\le Q. \tag{P2}
+\]
+For the middle inequality apply the symmetric logarithmic derivative estimate of spectral comparison (5) to \(R\) in place of \(T\). Its coefficient \(2x_i x_j/(x_i^p+x_j^p)\) is at most \((s_i s_j)^{(r-2)/2}\le(s_i^{r-2}+s_j^{r-2})/2\) by AM–GM. The last inequality is Cauchy–Schwarz.
+
+
+\subsubsection*{3. Bounding the change of the AM–GM loss}
+
+Put \(f(x)=(1+x)^{1-q}(1-x)^q\), \(h_l=1-\nu b_l\in[h,1]\). Instead of replacing all denominators by their smallest value, first bound the unshifted loss for \(|x|\le1/4\) by
+\[
+ 1+cx-f(x)\le K x^2+.36 x^4. \tag{P3}
+\]
+As in center-shift argument the normalized loss is convex and largest on the positive side. The certificate checks its ten upper secants against the tangents at the cell midpoints of \(K+.36x^2\).
+
+For fixed \(x\), the negative derivative of the loss \(w+cx-w f(x/w)\) in \(w\in[h,1]\) is
+\[
+ f(x/w)-(x/w)f'(x/w)-1
+ = (x/w)^2\int_0^1 t[-f''(tx/w)]dt\le x^2/4 .
+\]
+The integral is largest at \(x/w=1/(4h)\), by the monotonicity and sign comparison in Section~\ref{sec-shift}, part 4. Including the factor \(w^{-2}\), it suffices to check \(f(z)(1-cz)/(1-z^2)\le 1+1/64\) at \(z=1/(4h)\), which the certificate does by raising positive sides to power 4000. Integrate the derivative bound from \(h_l\) to one and use (3). Thus the AM–GM lower estimate is
+\[
+ h_l f(i_l z_l/h_l)\ge h_l+c i_l z_l-K z_l^2-.36z_l^4-\nu b_l z_l^2/4 .
+\]
+After multiplication by \(d_l\) and summation the last two costs are absorbed by (1)–(2). This gives exactly spectral comparison (6) with \(\kappa=K\).
+
+Finally the certificate checks spectral comparison (7) for every eigenvalue ratio on 1740 intervals with maximum depth 19. Its variables are \(z=x^{102}, y=x^{36}, z^\alpha=x^{29}, z^\beta=x^{95}\), with all arithmetic rational and fractional powers bounded by integer comparisons. The remainder of that proof passes unchanged to word arrays and entropy. This stage is also verified by the formal principal theorem through \(367/4000\), as described in the following section.
+
+
+\subsection{Signed fourth-order resolvent correction}\label{sec-resolvent}
+
+\subsubsection*{1. Conventions and constants}
+
+Use \(a=1-q,\ b=q,\ c=k=1-2q,\ A=a^{1/p},\ D=b^{1/p}\) and
+\[
+ e=p-1=5/14,\quad r=p/e=19/5,\quad\gamma=r-3=4/5,\qquad
+ \alpha=3/10,\quad\beta=33/35,\quad u=k\alpha/\beta .
+\]
+Thus \(1+\alpha-\beta=e\). Set
+\[
+ v=9/25,\quad\nu=9/20,\quad h=1-\nu v^2,\quad
+ K=.171,\quad L_4=.19,\quad N=.24,\quad\lambda=1/16,\quad\eta=15.
+\]
+In particular \(\lambda(1+\eta)=1\).
+
+For each label \(l\) choose \(P_l\ge0\), sign \(i_l=\pm1\), and weights \(w_{ly}\ge0\) for \(y=\pm1\). Write \(B_{yi}=(1+cyi)/2\),
+\(R_l=P_l\prod_y(w_{ly}/B_{yi_l})^{B_{yi_l}}\), \(W_y=\sum_l w_{ly}P_l\),
+\(X=\sum_l R_l,\ Y=\sum_l i_l R_l\). Denote
+\[
+ \mathcal U=\operatorname{Tr}\begin{pmatrix}AX&\sqrt{AD}Y\\
+ \sqrt{AD}Y&DX\end{pmatrix}^{p},
+ \qquad \mathcal V=2^{p-1}\sum_y\operatorname{Tr}W_y^p .
+\]
+It suffices to show \(\mathcal U\le\mathcal V\) for positive weights by continuity. Discard zero atoms, work on the support of \(X\), and take the zero case by inspection. Use the eigenbasis of \(X\), with eigenvalues \(x_i>0\). Define
+\[
+ J=X^{-1/2}YX^{-1/2},\quad S=X^e,\quad s_i=x_i^e,\qquad
+ T_{ij}=k\frac{x_i^\alpha-x_j^\alpha}{x_i^\beta-x_j^\beta}Y_{ij}.
+\]
+Use the continuous divided difference at equality. The matrices \(J\) and \(C=S^{-1/2}TS^{-1/2}/u\) are Hermitian contractions by Section~\ref{sec-direct}, part 3. Explicitly
+\[
+ C_{ij}=\ell_{ij}J_{ij},\qquad
+ \ell_{ij}=\frac{\beta}{\alpha}
+ \frac{\sinh(\alpha d_{ij}/2)}{\sinh(\beta d_{ij}/2)},\qquad
+ d_{ij}=|\ln(x_i/x_j)|,
+\]
+with \(\ell_{ij}=1\) for \(d_{ij}=0\). In particular \(0<\ell_{ij}\le1\).
+
+Use the shift \(R\) and cost \(Q\) from Section~\ref{sec-refined}, part 1, distinct from the atoms \(R_l\). In this notation
+\[
+ R_{ij}=\frac{s_i^\gamma+s_j^\gamma}{s_i^{1+\gamma}+s_j^{1+\gamma}}(T^2)_{ij},
+ \qquad Q=\operatorname{Tr}R^2S^{r-2}
+ =\sum_{ij}q_{ij}|(T^2)_{ij}|^2,\qquad
+ q_{ij}=\frac{(s_i^\gamma+s_j^\gamma)^2}{2(s_i^{1+\gamma}+s_j^{1+\gamma})}.
+\]
+The proof in Section~\ref{sec-shift}, part 1 and the sine bounds in the script give
+\(\|TS^{-1}\|_\infty\le v\). Hence \(T^2\le v^2S^2\), and the positive Schur multiplier of refined center shift gives \(0\le R\le v^2S\). All the shifted tests are positive definite since \(h>u\).
+
+
+\subsubsection*{2. The resolvent defect detects smoothing}
+
+For each \(t>0\) put
+\[
+ F=AX(tI+AX)^{-1},\qquad G=DX(tI+DX)^{-1},\qquad
+ \mathcal E_t(Z)=\operatorname{Tr}(FZGZ)^2\quad(Z=Z^*).
+\]
+Here the square is \textbf{inside} the trace, so \(\mathcal E_t(Z)=\|\sqrt F Z\sqrt G\|_4^4\).
+Use the Hilbert–Schmidt norm \(\|\cdot\|_2\) and define the secant defect
+\[
+ \mathcal D_t=\|FJG\|_2^2-\mathcal E_t(J).
+\]
+The central observation is the dimension-free estimate
+\[
+ \|JGJFJ-FJG\|_2^2\le2\mathcal D_t.
+ \tag{G1}
+\]
+Indeed \(\|JGJFJ\|_2\le\|GJF\|_2=\|FJG\|_2\), and the real Hilbert–Schmidt inner product of \(JGJFJ\) with \(FJG\) is exactly \(\mathcal E_t(J)\). This proves (1), including nonnegativity of the defect. It holds for arbitrary Hermitian contractions and imposes no commutation hypothesis.
+
+Convexity of \(\mathcal E_t\) in the Hermitian input gives
+\[
+ \mathcal E_t(J)-\mathcal E_t(C)
+ \le4\operatorname{Re}\langle JGJFJ,F(J-C)G\rangle_{HS}.
+\]
+The right hand side is the directional derivative at \(J\), by cyclicity. Insert \(FJG\) in the first slot and use (1) on the error. This bounds the difference by
+\[
+ 4\sum_{ij} F_i^2G_j^2(1-\ell_{ij})|J_{ij}|^2+
+ 4\sqrt{2\mathcal D_t}\left(\sum_{ij} F_i^2G_j^2(1-\ell_{ij})^2|J_{ij}|^2\right)^{1/2}.
+\]
+For every \(\eta>0\), the last term is at most \(\eta\mathcal D_t\) plus \(8/\eta\) times the sum under the square root. Thus
+\[
+ (1+\eta)\mathcal D_t+\mathcal E_t(C)
+ \ge \sum_{ij} F_i^2G_j^2\,\psi(\ell_{ij})|J_{ij}|^2,
+ \qquad \psi(l)=1-4(1-l)-\frac8\eta(1-l)^2 .
+ \tag{G2}
+\]
+
+Normalize integration throughout by
+\[
+ \mathcal I[f]=\frac{\sin(\pi e)}{2\pi}\int_0^\infty t^{p-1} f(t)\,dt,\qquad
+ W(x,y)=\mathcal I\left[\left(\frac{x}{x+t}\frac{y}{y+t}\right)^2\right].
+\]
+This normalization includes the \(1/2\) from the second log-determinant term. Indeed the scalar representation of \(x^p\) uses \(2p\,\mathcal I[-\ln(1+x/t)+x/t]\), by integration by parts. In Section~\ref{sec-direct}, part 2 the Schur complement expansion has nonnegative defects at every order by Schatten interpolation. Keeping the order-two defect alone gives
+\[
+ \mathcal U\le\operatorname{Tr}X^p+
+ \tfrac12\sum_{ij}|J_{ij}|^2
+  [(Ax_i+Dx_j)^p+(Dx_i+Ax_j)^p-x_i^p-x_j^p]
+  -p\,\mathcal I[\mathcal D_t].
+ \tag{G3}
+\]
+The expansion is at fixed \(t>0\), where its argument has norm less than one. The integrability of the paired logarithmic differences follows from the scalar representation, and the retained defect is bounded by the integrable sum of the \(F_i^2G_j^2|J_{ij}|^2\).
+
+
+\subsubsection*{3. Cost of the smoothed fourth power}
+
+Write \(M=e^e(1-e)^{1-e}\). We claim
+\[
+ \mathcal I[\mathcal E_t(C)]\le c_0 Q/u^4,\qquad
+ c_0=\frac e2 A^{1-e}D^{2e} M^2 .
+ \tag{G4}
+\]
+Let \(P=FS^{-1}\) and \(V=GS^{-1}\). Maximizing \(x^{1-e}D/(t+Dx)\) gives \(V\le M D^e t^{-e}I\). Since \(T\) is Hermitian,
+\[
+ u^4\mathcal E_t(C)=\operatorname{Tr}(PTVT)^2
+ \le M^2 D^{2e}t^{-2e}\operatorname{Tr}(PT^2)^2
+ = M^2D^{2e}t^{-2e}\sum_{ij}P_iP_j |(T^2)_{ij}|^2 .
+\]
+The comparison uses \(P^{1/2}TVTP^{1/2}\le \|V\|_\infty P^{1/2}T^2P^{1/2}\) and monotonicity of the trace of the square for positive inputs.
+
+It remains to verify \(\mathcal I[t^{-2e}P_iP_j]\le(e/2) A^{1-e}q_{ij}\). Let \(x_i=x\ge x_j=xz\), \(y=z^e\). By partial fractions and \(\int_0^\infty t^{-e}/(t+1)\,dt=\pi/\sin(\pi e)\),
+\[
+ \mathcal I[t^{-2e}P_iP_j]=
+ \frac{A^{1-e}}2 x^{1-3e}
+ \frac{y^\gamma(1-y)}{1-y^{2+\gamma}},\qquad
+ q_{ij}=x^{1-3e}\frac{(1+y^\gamma)^2}{2(1+y^{1+\gamma})}.
+\]
+Both expressions use their continuous limits at equality. To bound their ratio set \(y=\exp(-2w)\), \(w\ge0\). Since \(e=1/(2+\gamma)\), the desired inequality becomes
+\[
+ \cosh(2\gamma w)\sinh((2+\gamma)w)+(2+\gamma)\sinh(\gamma w)
+ \ge (1+\gamma)\sinh((2+\gamma)w).
+\]
+For every odd \(n\) compare the coefficient of \(w^n\) after multiplying by \(n!/(2+\gamma)^n\). The linear terms agree. At \(n=3\) it suffices that \(12\gamma^2+\gamma^3\ge\gamma(2+\gamma)^2\), equivalent to \(2\gamma\ge1\). For \(n\ge5\) the quadratic term of the hyperbolic cosine alone adds at least \(40\gamma^2/(2+\gamma)^2\ge\gamma\) beyond its constant contribution. Both inequalities hold at \(\gamma=4/5\). This proves (4).
+
+
+\subsubsection*{4. The retained dual remainder}
+
+The following upper Taylor inequality holds for positive semidefinite \(H,R\) with \(B=H-wR\ge0\), \(w\ge0\), \(3<r<4\),
+\[
+ \operatorname{Tr}B^r\le \operatorname{Tr}H^r-rw\operatorname{Tr}RH^{r-1}
+ +\frac{r(r-1)}2 w^2\operatorname{Tr}R^2H^{r-2}.
+ \tag{G5}
+\]
+For clarity, a direct proof follows. For scalars \(a,b\ge0\) compare \(f(x)=x^r\) at \(a,b\). Integrate the chord bound for the convex function \(f''\) along the interval. The remainder after the linear term is bounded by
+\((b-a)^2[2f''(a)+f''(b)]/6\).
+Multiply by the squared overlaps between the eigenvectors of \(H\) and \(B\) and sum. The entries of \(H-B\) between these two bases are \((a_i-b_j)\) times the overlap. Thus the linear term becomes \(-rw\operatorname{Tr}RH^{r-1}\), and the remainder is bounded by
+\(r(r-1)w^2\operatorname{Tr}R^2(2H^{r-2}+B^{r-2})/6\).
+
+For \(1<d<2\) we have \(\operatorname{Tr}R^2B^d\le \operatorname{Tr}R^2H^d\). Use the positive integral of \(k_t(x)=x^2/(t+x)\) with density proportional to \(t^{d-2}\). For \(U=t(H+tI)^{-1}, V=t(B+tI)^{-1}\) the kernel difference is \(w(R-URV)\). For any Hermitian contraction \(U\),
+\[
+ \operatorname{Tr}R^2URU
+ \le \operatorname{Tr}R^3 U^2 \le \operatorname{Tr}R^3.
+\]
+The first difference is \(\operatorname{Tr}[R,U]^*R[R,U]\), and the second uses \(I-U^2\ge0\). Applying Hilbert–Schmidt Cauchy–Schwarz to \(R^{1/2}UR\) and \(R^{1/2}VR\) gives \(\operatorname{Re}\operatorname{Tr}R^2URV\le\operatorname{Tr}R^3\). This proves the weighted trace comparison and (5), including singular endpoints.
+
+Now use \(L(w)=\tfrac12\sum_\pm\operatorname{Tr}(S\pm T-wR)^r\). The first derivative calculation of Section~\ref{sec-shift}, part 2, with the updated shift from Section~\ref{sec-refined}, part 2, gives
+\[
+ \operatorname{Tr}R\left[\tfrac12\sum_\pm(S\pm T)^{r-1}-X\right]\ge(r-2)Q.
+\]
+It applies at \(\gamma=4/5\), since its positive integral and reciprocal inequalities require only \(0<\gamma<1\) and \(S\pm T\ge0\). By operator concavity and monotonicity of the power \(d=(r-2)/2\),
+\[
+ \tfrac12\sum_\pm(S\pm T)^{r-2}
+ \le(S^2+T^2)^d\le(1+v^2)^d S^{r-2}\le(1+v^2)S^{r-2}.
+\]
+Applying (5) to the two signs therefore gives
+\[
+ \frac{L(0)-L(\nu)}r\ge \nu\operatorname{Tr}XR+\Delta Q,\qquad
+ \Delta=(r-2)\nu-\frac{r-1}2(1+v^2)\nu^2.
+ \tag{G6}
+\]
+
+Let \(f(x)=(1+x)^a(1-x)^b\). The script verifies
+\[
+ 1+cx-f(x)\le Kx^2+L_4 x^4,\qquad
+ f(x/w)-(x/w)f'(x/w)-1\le N x^2
+ \quad(|x|\le u,\ h\le w\le1).
+\]
+Indeed \(-f''(x)=(1-c^2)f(x)/(1-x^2)^2\) and \(-f''(-x)\le -f''(x)\) for \(x\ge0\). On the positive interval \(-f''\) is increasing and convex since its logarithmic derivative is \((c+3x)/(1-x^2)\), positive and increasing. The normalized first loss is \(\int_0^1(1-t)[-f''(tx)]\,dt\). Its secant on each cell of length \(1/200\) in \([0,.26]\) lies below the midpoint tangent of \(K+L_4 x^2\) by the endpoint checks. The second loss divided by \(x^2\) is \(w^{-2}\int_0^1 t[-f''(tx/w)]\,dt\), largest at \(x=u,w=h\). Here use \(f(z)-zf'(z)=f(z)(1-cz)/(1-z^2)\). All comparisons use integer powers.
+
+For each atom put \(d_l=\operatorname{Tr}R_lS,\ z_l=\operatorname{Tr}R_lT/d_l,\ b_l=\operatorname{Tr}R_lR/d_l,\ h_l=1-\nu b_l\). We have \(|z_l|\le u,\ h_l\ge h\). Integrating the second loss from \(h_l\) to one gives
+\[
+ h_l f(i_lz_l/h_l)\ge h_l+ci_l z_l-Kz_l^2-L_4 z_l^4-N\nu b_l z_l^2 .
+\]
+By refined center shift, \(\sum_l d_l z_l^4\le Q\) and \(\sum_l d_l b_l z_l^2\le Q\). Those moment transfers use only the displayed shift kernel and \(0<\gamma<1\). The quadratic moment has the bound spectral comparison. Apply trace Young with the tests \(S-\nu R\pm T\), weighted AM–GM as there, and (6). Since \((p-1)r=p\), the two terms in \(\nu\operatorname{Tr}XR\) cancel. Use spectral comparison for \(L(0)\). With \(R_r\) denoting that note's scalar two-by-two power increment, this gives
+\[
+\begin{aligned}
+ \mathcal V\ge{}&\operatorname{Tr}X^p+pc\operatorname{Tr}YT
+ -pK\sum_{ij}\frac{2x_ix_j |T_{ij}|^2}{x_i^p+x_j^p}\\
+ &-\frac{p-1}{2}\sum_{ij}|C_{ij}|^2 R_r(s_i,s_j;u)+p\,\delta Q,
+ \qquad \delta=\Delta-L_4-\nu N.
+\end{aligned}
+ \tag{G7}
+\]
+The arithmetic check verifies \(\delta>\lambda c_0/u^4\). Consequently (2) and (4) imply the dimension-free trade
+\[
+ \boxed{\ \mathcal I[\mathcal D_t]+\delta Q
+ \ge\lambda\sum_{ij} W(Ax_i,Dx_j)\psi(\ell_{ij})|J_{ij}|^2.\ }
+ \tag{G8}
+\]
+In particular on a part of the spectrum where \(X\) is scalar, \(\ell=1\) and the coefficient in (8) is \(\lambda W(A,D)x^p>0\). This addresses the equal-ratio obstruction even for involutions \(J\) on which the resolvent defect alone can vanish. Outside the equal-ratio case (8) is a global inequality, with the signed costs of all other pairs included.
+
+
+\subsubsection*{5. One-variable verification}
+
+For \(x_i=x\ge x_j=xz\) use \(y=z^e\) and the conventions of Section~\ref{sec-direct}, part 4,
+\[
+ \mu=k\frac{1-z^\alpha}{1-z^\beta},\quad
+ P(z)=\frac{(A+Dz)^p+(D+Az)^p-1}{pz},\quad
+ H(y)=\frac{R_r(1,y;u)}{ru^2 y},\quad
+ \ell=\frac{\mu}u z^{(1-e)/2}.
+\]
+At \(z=1\) use \(\mu=u\). Subtract (3) from (7), apply (8), symmetrize over \(i,j\), and divide the coefficient of \(|J_{ij}|^2\) by \(px^pz\). Here \(T_{ij}=x^e\sqrt z\,\mu J_{ij}\) and \(W\) is homogeneous of degree \(p\). The sufficient inequality is
+\[
+ \boxed{\ c\mu+\frac{y}{2p}-\frac{P(z)}2
+ -\mu^2\left(\frac{H(y)}2+\frac{2Kz}{1+z^p}\right)
+ +\lambda\psi(\ell)\frac{W(A,Dz)+W(D,Az)}{2z}>0 .\ }
+ \tag{G9}
+\]
+The first four terms give half the previous spectral test. The last term is the signed correction.
+
+The auxiliary integral \(W\) is increasing in each positive argument. For \(x\ne y\), partial fractions followed by differentiating once in each variable give
+\[
+ W(x,y)=\frac{x^2y^2}{2(x-y)^2}
+ \left[e(x^{e-1}+y^{e-1})-2\frac{x^e-y^e}{x-y}\right].
+\]
+Indeed \(\mathcal I[1/((x+t)(y+t))]=(x^e-y^e)/(2(x-y))\), and both derivatives are justified locally by integrable domination. At equality \(W(x,x)=e(1-e)(2-e)x^p/12\) by the beta integral. For all \(x,y>0\), dropping \(x/(x+t)\le1\) gives \(W(x,y)\le e y^p/2\). Thus the positive factor multiplying \(\lambda\psi(\ell)\) in (9) is at most \(e y/4\), where \(y=z^e\) and \(A^p+D^p=1\).
+
+The script uses dyadic subdivision in \(s\in[0,1]\) with \(z=s^{70}\), so \(y=s^{25}, z^\alpha=s^{21}, z^\beta=s^{66}\). The positive factor \(\ell\) increases with \(z\), since \(x\coth x\) increases for positive \(x\) in its hyperbolic formula. The function \(\psi\) increases on \([0,1]\). For each cell use a lower bound on \(\psi\) at the left endpoint. If the lower bound is nonnegative, take a lower bound on the \(W\) numerator at the left and the denominator at the right. If negative, take an upper bound on the numerator at the right and denominator from the left, also allowing the uniform bound \(e y/4\) from the right, including cells meeting zero. The first four terms use the monotonicities proved in Section~\ref{sec-direct}, part 4. The bounds on \(P,H\) are rounded upward using integer roots and outward enclosures of the discriminant. All quantities in the check use rational arithmetic.
+
+Running the certificate accepted 2,171 cells, with maximum depth 19. This proves (9) for every \(0<z\le1\) and therefore the claimed array inequality. No assertion is made about whether this method attains the two necessary tests in limitation of the uncorrected test.
+
+
+\subsection{Integrated kernel improvement: the endpoint 9.22\%}\label{sec-balanced}
+
+\subsubsection*{1. An integrated inequality}
+
+Retain the notation of Section~\ref{sec-resolvent}, parts 1--3. In particular \(e=p-1\), \(r=p/e\), \(\gamma=r-3\), \(X=\operatorname{diag}(x_i)>0\), \(S=X^e\), \(T=T^*\), \(C=S^{-1/2}TS^{-1/2}/u\), \(A^p=a,\ D^p=b\). Write \(s_i=x_i^e\) and
+\[
+ Q=\sum_{ij}q_{ij}|(T^2)_{ij}|^2,\qquad
+ q_{ij}=\frac{(s_i^\gamma+s_j^\gamma)^2}{2(s_i^{1+\gamma}+s_j^{1+\gamma})}.
+\]
+For \(1/3\le e\le2/5\) and \(u>0\) we have the following estimate, which sharpens (4) at the parameters used below,
+\[
+ \boxed{\displaystyle u^4\mathcal I[\mathcal E_t(C)]\le
+ w_0\sqrt{ab}\, Q,\qquad w_0=\frac{e(1-e)(2-e)}{12}.} \tag{B10}
+\]
+Here \(\mathcal I[f]=\frac{\sin(\pi e)}{2\pi}\int_0^\infty t^{p-1}f(t)\,dt\),
+\(F=AX(tI+AX)^{-1},\ G=DX(tI+DX)^{-1}\) and
+\(\mathcal E_t(C)=\|\sqrt F C\sqrt G\|_4^4\). The proof permits arbitrary Hermitian \(T\) without a commutation hypothesis.
+
+Set \(P=FS^{-1},\ V=GS^{-1}\) and \(B=|T|\). Extend the sign of \(T\) by the identity on its kernel to write \(T=B^{1/2}U B^{1/2}\) with \(U\) unitary. Schatten Hölder with exponents \(8,8\) gives
+\[
+ u^4\mathcal E_t(C)=\|\sqrt P T\sqrt V\|_4^4
+ \le \left[\operatorname{Tr}((PB)^4)\operatorname{Tr}((VB)^4)\right]^{1/2}
+ \le \left[\operatorname{Tr}((P^2T^2)^2)\operatorname{Tr}((V^2T^2)^2)\right]^{1/2}.
+\]
+For the second inequality, for \(Z=PB\) use
+\(\operatorname{Tr}(Z^4)\le\|Z^2\|_2^2\le\|Z\|_4^4=\operatorname{Tr}((P^2B^2)^2)\)
+by Hilbert–Schmidt Cauchy–Schwarz and Hölder. Apply the same argument to \(VB\).
+
+Integrate and apply Cauchy–Schwarz. Since \(P\) is diagonal, its factor before taking the square root is
+\[
+ \mathcal I[\operatorname{Tr}((P^2T^2)^2)]
+ = A^p\sum_{ij}\frac{W(x_i,x_j)}{(s_i s_j)^2}|(T^2)_{ij}|^2,
+\quad W(x,y)=\mathcal I\left[\left(\frac{x}{x+t}\frac{y}{y+t}\right)^2\right].
+\]
+The other factor has \(D^p\) in place of \(A^p\). It remains to bound the common coefficient.
+
+
+\subsubsection*{2. Scalar kernel estimate}
+
+Write \(x_i=m\exp(w)\), \(x_j=m\exp(-w)\), \(w\ge0\), exchanging the indices if needed. Put \(d=1-e\). The formula for \(W\) in Section~\ref{sec-resolvent}, part 5 yields the equality in
+\[
+ \frac{W(x_i,x_j)}{m^p}=
+ \frac{e\cosh(dw)-\sinh(ew)/\sinh(w)}{4\sinh^2(w)}
+ \le \frac{w_0}{\cosh(dw)}. \tag{B11}
+\]
+At \(w=0\) the limit is \(w_0\). At \(w>0\) multiply by \(16\sinh^3(w)\cosh(dw)\) and use product-to-sum identities. For each odd \(n\) the comparison of the coefficients times \(n!\) is
+\[
+ e(3-2e)^n+(2-e)(1-2e)^n-2(1-e)
+ \le 4w_0(3^n-3).
+\]
+There is equality at \(n=1,3\). For \(n\ge5\) the second and third terms on the left sum to a nonpositive number, and \((3-2e)/3\le7/9\). After division by \(e3^n/3\) it suffices to use
+\[
+ 3(7/9)^5<\frac{24}{25}(1-3/3^5),\qquad
+ (1-e)(2-e)\ge24/25.
+\]
+This proves (11) by absolutely convergent series. Now
+\[
+ \frac{W(x_i,x_j)}{(s_i s_j)^2}\le
+ w_0\frac{m^{1-3e}}{\cosh(dw)}
+ \le w_0\,m^{1-3e}\frac{\cosh^2((1-2e)w)}{\cosh(dw)}
+ =w_0 q_{ij}.
+\]
+This proves (10).
+
+
+\subsubsection*{3. Endpoint and use of the signed correction}
+
+For the new endpoint reset all parameters of resolvent correction to
+\[
+\begin{gathered}
+ q=\frac{461}{5000},\quad c=1-2q,\quad k=\frac{104}{125},\\
+ p=\frac{53}{39},\quad e=\frac{14}{39},\quad r=\frac{53}{14},\\
+ \gamma=\frac{11}{14},\quad\alpha=\frac{34}{117},\quad\beta=\frac{109}{117},
+ \quad u=k\alpha/\beta,
+\end{gathered}
+\]
+\[
+\begin{gathered}
+ v=.364,\quad \nu=.485,\quad h=1-\nu v^2,\quad K=.17225,\\
+ L_4=.166,\quad N=.238,\quad\lambda=.108,\quad \eta=1/\lambda-1.
+\end{gathered}
+\]
+The multiplier scale \(k\) is free. Only the column AM–GM slope and \(f\) depend directly on the channel bias \(c\). The identities \(1+\alpha-\beta=e\) and \(0<\alpha<\beta\) ensure the same order comparison, contraction and multiplier \(\ell\) as in Section~\ref{sec-resolvent}, part 1, with \(k\) used in \(T,\mu,u\). The certificate gives \(0<u<.26<h\) and \(\|TS^{-1}\|_\infty\le v\). Positivity of the shift holds by Section~\ref{sec-refined}, part 1 for this \(\gamma\) in \((0,1)\).
+
+In (G6), retain the tangent upper estimate from concavity,
+\[
+ (1+v^2)^{(r-2)/2}\le 1+\frac{r-2}{2}v^2.
+\]
+Use
+\[
+ \Delta=(r-2)\nu-\frac{r-1}2\left(1+\frac{r-2}{2}v^2\right)\nu^2,\quad
+ \delta=\Delta-L_4-\nu N,\qquad c_0=w_0\sqrt{ab}.
+\]
+All other trace inequalities in §§2 and 4 there apply unchanged. The first-derivative and fourth-moment proofs require \(0<\gamma<1\), and the Taylor estimate uses \(3<r<4\). The scalar certificate verifies the two loss estimates for \(|x|\le u\) and \(h\le w\le1\), and \(\delta>\lambda c_0/u^4\).
+
+In detail, the quantum secant loses at least \(p\mathcal I[\mathcal D_t]\), where \(\mathcal D_t=\|FJG\|_2^2-\mathcal E_t(J)\) and \(J=X^{-1/2}YX^{-1/2}\). The dual estimate has an additional \(p\delta Q\). By (10), equation (G2) and \(\lambda(1+\eta)=1\), their sum is at least
+\[
+ p\lambda\sum_{ij}W(Ax_i,Dx_j)\psi(\ell_{ij})|J_{ij}|^2,\qquad
+ \psi(l)=1-4(1-l)-8(1-l)^2/\eta .
+\]
+This bound retains the sign even where \(\psi\) is negative. It is a sum over all entries of a general contraction. It does not require a decomposition into commuting pairs.
+
+For \(0<z\le1\), set \(y=z^e,\ \mu=k(1-z^\alpha)/(1-z^\beta),\ \ell=(\mu/u)z^{(1-e)/2}\) with continuous endpoint values. In the notation of resolvent correction the final scalar check is
+\[
+ c\mu+\frac{y}{2p}-\frac{P(z)}2-
+ \mu^2\left(\frac{H(y)}2+\frac{2Kz}{1+z^p}\right)
+ +\lambda\psi(\ell)\frac{W(A,Dz)+W(D,Az)}{2z}>0.
+\]
+The integer and rational check uses \(z=x^{117}\), \(y=x^{42}\), \(z^\alpha=x^{34}\), \(z^\beta=x^{109}\), \(z^{1-e}=x^{75}\). It rounds each radical outward. The sign-dependent bounds for \(W/z\) are as in Section~\ref{sec-resolvent}, part 5. All 5,102 cells passed with maximum subdivision depth 21. The log records the run.
+
+Thus (1) of spectral comparison holds at the stated \(q,p\) for finite positive semidefinite coefficient matrices with arbitrary repeated signs. Its §5 tensorization followed by the entropy comparison and degradation gives the theorem. The scalar comparison does not evaluate the largest possible error for this technique or for optimality of the one-letter rate. No conclusion about arbitrary higher error values follows from this sufficient test.
+
+
+\subsubsection*{4. A check against overextension}
+
+An earlier parameter choice at the same error, \(p=91/67,\alpha=20/67,\beta=63/67,k=c,\lambda=.107,K=.1724\), gives a signed left side strictly below \(-.00026\) at \(z=(7/8)^{67}\), by an outward rational check. Checking the endpoints alone would miss this. The new parameters preserve the equal-ratio gain while reducing the penalty at small ratios. The proof does not use the failed choice.
+
+
+
+\paragraph{Consequences for the rate.} At \(q_2=461/5000\), the certified direct array inequality tensorizes to the word-power inequality by the superadditivity argument of the first stage. Applying Section~\ref{sec-entropy} with the new power and endpoint proves \eqref{eq-max} for every \(q\in[0,q_2]\), including zero. The minimum and the operational reduction in Sections~1--2 are not changed. At \(q_2\) the one-letter minimizing flip probability lies in
+\[
+[0.0141821924036975620430809,0.0141821924036975620430810]
+\]
+and the rate lies in
+\[
+[0.11853800426939986904,0.11853800426939986905]
+\]
+bits per sifted raw bit, by the rational endpoint enclosure. No optimizer-uniqueness assertion is needed.
+
+\section{Correspondence with Lean}
+
+The original Lean 4.37.0 proof culminated in \lean{BB84.Exact.measured\_rate} in \lean{MeasuredRate.lean}. The expression \lean{compoundRate} takes the supremum over positive block lengths of the normalized optimal value of \eqref{eq-D}. The declaration proves the finite maximum, the supremum and the limit. Theorems \lean{measured\_attainment} and \lean{measured\_private} give the flip construction and the result with constant public preprocessing label, respectively.
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.18}\begin{tabular}{@{}p{0.43\linewidth}p{0.52\linewidth}@{}}
+\hline
+Mathematical step & Selected declarations in \lean{BB84.Exact}\\
+\hline
+Bell measurement and arbitrary purification & \lean{measured\_marginal}, \lean{side\_entropy},\newline \lean{measured\_reference}\\
+Ensemble score and translations & \lean{mask\_score}, \lean{orbit\_score}, \lean{envelope\_gap}\\
+Interior and boundary estimates & \lean{Mini.Pair.interior}, \lean{Mini.edge}\\
+Conditional and all-length minimum & \lean{conditional}, \lean{lift\_min}, \lean{all\_minima}\\
+Power estimates and scalar reduction & \lean{Pow.upGram}, \lean{Pow.lower}, \lean{Pow.site\_fixed}\\
+Scalar tests and passage to words & \lean{divdiff}, \lean{geometric}, \lean{Pow.compare}\\
+Entropy and repetition & \lean{pinchBasis}, \lean{Pow.basis\_estimate}, \lean{repeat\_block}\\
+All-length maximum & \lean{max\_down}, \lean{maxF}, \lean{all\_maxima}\\
+\hline
+\end{tabular}
+\end{center}
+
+The source definitions use the complex Gram matrix of the purification amplitudes. After reduction the letters have real coordinates, so real symmetric matrices suffice. The archive contains the exact inequalities for the rational parameters and checks the polynomial identities in Lean. The operational identification of \eqref{eq-sec} with the source formula uses the external coding and continuity results in Section~1. The formal statements concern the entropy optimization and its limit.
+
+
+\subsection*{The expanded formal interval}
+The declaration \lean{BB84.Exact.Sharp.measured\_sharp}\\ in \lean{SharpFinal.lean} assumes precisely \(0\le q\le367/4000\). Its conclusion is the greatest compound entropy score at every natural block length, the normalized supremum and the limit. The separate declaration \lean{BB84.Exact.Sharp.uniform\_max} compares every word law with uniform. The direct one-site estimate is \lean{BB84.Exact.Sharp.sharp\_site}; its spectral and dual estimates are \lean{spectral\_compare} and \lean{dual\_lower}. The formal proof uses the refined shift and the same measured-source assembly. A clean replay of the 140-module source closure checked 2235 declarations, including 1794 theorems; the kernel traversal reached 62135 constants. The three principal declarations depend only on \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. No new axioms were introduced.
+
+The final declaration \lean{BB84.Exact.Full.measured\_full}\\ in \lean{FullFinal.lean} proves the same all-length optimum, regularized value and convergence through \(q\le461/5000\), under the sole additional condition \(q\ge0\). The result \lean{Primal.site\_upper} proves the actual noncommuting log-determinant comparison with the retained defect and discharges the intermediate \lean{PrimalGate} proposition; no comparison premise remains. The proof also verifies the full signed scalar inequality, integrated fourth-moment comparison, actual matrix comparison, positivity and response estimates, and the singular-limit transfer to arbitrary word laws. The module \lean{FullCompareSigned.lean} assembles the signed estimate, and \lean{FullPrincipal.lean} passes it to the measured-source formula.
+
+A fresh strict build compiled all 193 source modules and checked 109 selected theorem statements. The kernel replay verified 3079 distinct local declarations, including 2522 theorems, and reached 65211 constants in a fresh kernel. The main theorem depends only on \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. All 140 source files from the earlier interval are unchanged. The separate exact rational scalar check of 5102 covering cells and endpoint-value enclosure accompany the formal proof; these numerical certificates are not assumed by the main Lean theorem. The operational coding interpretation continues to use the external theorems cited in Section~1.
+
+\subsection*{How the measured score is represented}
+
+A purification is stored as a complex amplitude matrix $\Psi$ with one column for each pair of measured words $(x,y)$. Its column Gram matrix is the specified real Bell density. This convention allows the row dimension to vary independently of the block length. For any nonnegative classical selection weight $d(x)$, let $\Psi_d$ multiply column $(x,y)$ by $\sqrt{d(x)}$. The two unnormalized marginals are
+\[
+ E_d=\Psi_d\Psi_d^*,\qquad
+ b_d(y)=\sum_x d(x)\|\Psi_{x,y}\|^2 ,
+\]
+where $\Psi_{x,y}$ denotes the corresponding column. Define
+$C(d)=S(E_d)-\sum_y[-b_d(y)\ln b_d(y)]$. For a stochastic array $A(t,u\mid x)$ let $d_{tu}(x)=A(t,u\mid x)$ and $d_t=\sum_u d_{tu}$. The formal score \lean{measuredScore} is exactly
+\[
+ \sum_{t,u} C(d_{tu})-\sum_t C(d_t).
+\]
+This is the difference in \eqref{eq-D}, including null public cells. In this display $t$ indexes the public alphabet. The Bell coupling is a separate variable in \lean{sourceValues}. The latter set ranges over all admissible couplings and all finite purifications for the fixed array. The infimum over that set precedes maximization over the arrays in \lean{compoundScores}.
+
+\subsection*{Scope of the verification}
+
+The archive provides the sources, pinned dependency revisions, theorem signatures and a script for a clean rebuild and kernel replay. Its arithmetic certificate for the divided difference uses three exact polynomial identities. The parameter check \lean{Fractional.margin} certifies the logarithmic slack in \eqref{eq-scalar-cap}. The original and extended arguments use fixed rational orders. Neither draws a conclusion about the sharp transition at either endpoint.
+
+\newpage
+
+\section*{References}
+\begingroup\small\raggedright
+
+\referenceitem{1}C. H. Bennett and G. Brassard. \href{https://arxiv.org/abs/2003.06557}{Quantum cryptography: Public key distribution and coin tossing}. IEEE International Conference on Computers, Systems and Signal Processing, Bangalore, pp. 175–179 (1984). \href{https://doi.org/10.1016/j.tcs.2014.05.025}{Anniversary reprint} (2014).
+
+\referenceitem{2}I. Devetak and A. Winter. \href{https://doi.org/10.1098/rspa.2004.1372}{Distillation of secret key and entanglement from quantum states}. \emph{Proceedings of the Royal Society A} \textbf{461}, 207–235 (2005). See \href{https://arxiv.org/pdf/quant-ph/0306078\#page=2}{Theorem 1} and \href{https://arxiv.org/pdf/quant-ph/0306078\#page=5}{Theorem 6}.
+
+\referenceitem{3}H. Boche and G. Janßen. \href{https://arxiv.org/pdf/1604.05530v2\#page=8}{Distillation of secret-key from a class of compound memoryless quantum sources}. arXiv:1604.05530v2 (2016). Theorem 8 and Eq.~(11).
+
+\referenceitem{4}A. Winter. \href{https://arxiv.org/pdf/1507.07775v6\#page=2}{Tight uniform continuity bounds for quantum entropies: conditional entropy, relative entropy distance and energy constraints}. \emph{Communications in Mathematical Physics} \textbf{347}, 291--313 (2016). Lemma 2.
+
+\referenceitem{5}R. Renner, N. Gisin and B. Kraus. \href{https://doi.org/10.1103/PhysRevA.72.012332}{Information-theoretic security proof for quantum-key-distribution protocols}. \emph{Physical Review A} \textbf{72}, 012332 (2005). See Eq.~(9) and Fig.~2.
+
+\referenceitem{6}G. Smith, J. M. Renes and J. A. Smolin. \href{https://arxiv.org/pdf/quant-ph/0607018v2\#page=3}{Structured Codes Improve the Bennett-Brassard-84 Quantum Key Rate}. \emph{Physical Review Letters} \textbf{100}, 170502 (2008). See Eqs.~(8)--(10).
+
+\referenceitem{7}A. Tikku, M. Berta and J. M. Renes. \href{https://arxiv.org/pdf/2002.06580v2\#page=7}{Non-additivity in classical-quantum wiretap channels}. \emph{IEEE Journal on Selected Areas in Information Theory} \textbf{1}, 526–535 (2020). See Lemma 2, Theorem 3, Eq.~(25) and Appendix B.
+
+\referenceitem{8}M. Hayashi and F. Salek. \href{https://arxiv.org/html/2610.03580v1\#S4}{From Symmetry to Secrecy: Covariant Classical–Quantum Wiretap Channels}. arXiv:2610.03580v1 (2026). See Lemma III.1, Theorem IV.1, Corollary IV.2, and \href{https://arxiv.org/html/2610.03580v1\#S8}{Theorem VIII.1}.
+
+\referenceitem{9}Z. He. \href{https://worldresearchstate.com/research/papers/WRS-P000056/v/1/paper.pdf\#page=4}{Erasure extremality and rigidity for binary information combining with quantum side information}. WRS-P000056, v1, 21 November 2026. See §§2.1--2.2, (T2), (T5) and \href{https://worldresearchstate.com/research/papers/WRS-P000056/v/1/paper.pdf\#page=16}{(K14)}.
+
+\referenceitem{10}S. Bhalerao, L. Lami, F. Leditzky, D. Leung, F. A. Mele, G. Smith and M. Tomamichel. \href{https://arxiv.org/pdf/2612.22841v1\#page=11}{Single-letter quantum capacity of low-noise channels}. arXiv:2612.22841v1 (2026). Lemmas 6--7 and \href{https://arxiv.org/pdf/2612.22841v1\#page=36}{Appendix A, (A1)--(A2)}.
+
+\referenceitem{11}J. Lyu and G. He. \href{https://arxiv.org/pdf/2612.20408v1\#page=12}{The Capacity of CSS and Stabilizer Codes over Pauli Channels}. Preprint arXiv:2612.20408v1 (2026). Theorems I.1 and V.1, Lemma V.3 and Appendix III-B, (51)--(54).
+
+\referenceitem{12}S. Das. \href{https://arxiv.org/pdf/2612.25093v2\#page=23}{Single-letter quantum capacity and the limits of local analysis}. arXiv:2612.25093v2 (2026). Supplement, §II.K, (S94)--(S98).
+
+\referenceitem{13}O. Kern and J. M. Renes. \href{https://arxiv.org/pdf/0712.1494v2\#page=8}{Improved one-way rates for BB84 and 6-state protocols}. \emph{Quantum Information \& Computation} \textbf{8}, 756–772 (2008). See §2.1.1 and Fig. 3.
+
+\referenceitem{14}A. R. Motavalli. \emph{Fixed Hamming weights and the one-way positivity threshold for ideal BB84}. Manuscript, 29 December 2026. Theorem 1.
+
+\referenceitem{15}F. Salek and M. Hayashi. \href{https://arxiv.org/pdf/2610.18785\#page=15}{Relative-Entropy Geometry and Convergence in Nonconvex Wiretap Optimization}. arXiv:2610.18785v1 (2026).
+
+\referenceitem{16}A. R. Motavalli. \href{https://github.com/alirezmota-zo/bb84-one-way-key-distillation/blob/7ce4fbefbf71b475ebb319636218d502b96bbd87/Paper.pdf}{One-way key distillation at 13.4\% error}. \href{https://github.com/alirezmota-zo/bb84-one-way-key-distillation/releases/tag/v1}{Release v1}, 27 December 2026. See \href{https://github.com/alirezmota-zo/bb84-one-way-key-distillation/blob/7ce4fbefbf71b475ebb319636218d502b96bbd87/Paper.tex\#L129-L145}{Theorem 1}.
+\referenceitem{17}S. Barez. \href{https://hexagonmath.org/pdf/2612.06892v1}{Private information can first appear at any prescribed blocklength}. Hexagon preprint 2612.06892v1, 24 December 2026.
+\endgroup
+\end{document}

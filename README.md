@@ -2,7 +2,15 @@
 
 **Ali Reza Motavalli** · Independent researcher · [Contact](mailto:armotresearch@gmail.com) · [Support this research](https://alirezmota-zo.github.io/donate)
 
-## 29 December 2026 — The optimal one-way key rate of ideal BB84 at low error
+## 29 December 2026 — Exact low-error one-way rate extended through 9.22%
+
+[Read the revised paper](exact-rate-922-2026-12-29/Paper.pdf) · [LaTeX source](exact-rate-922-2026-12-29/Paper.tex) · [Lean proof archive](exact-rate-922-2026-12-29/LeanProof.zip) · [SHA-256 checksums](exact-rate-922-2026-12-29/SHA256SUMS) · [Reproduction instructions](exact-rate-922-2026-12-29/README.md)
+
+For the ideal measured i.i.d. Bell-diagonal model with equal bit and phase error probabilities, the exact optimal gross one-way asymptotic rate per sifted bit is the optimized independent private-flip rate for every \(0\le q\le461/5000=0.0922\). This covers arbitrary randomized forward classical block preprocessing, including finite public/private auxiliaries, uniformly over the compatible joint Bell laws and finite-dimensional purifications. The entire higher-error rate curve remains open.
+
+The principal Lean theorem `BB84.Exact.Full.measured_full` verifies the attained finite optimum at every block length, the regularized value and normalized-score convergence. The final pinned closure comprises 193 modules and 2,522 theorems; an independent fresh kernel replay used only ordinary Lean axioms. Operational source coding and the reduction are cited mathematical inputs outside Lean. This is a scoped mathematical theorem, not a practical security or finite-key claim. The earlier 8.025649% release below is preserved.
+
+## 29 December 2026 — Earlier version: The optimal one-way key rate of ideal BB84 at low error
 
 [Read the paper](exact-rate-2026-12-29/Paper.pdf) · [LaTeX source](exact-rate-2026-12-29/Paper.tex) · [Lean proof archive](exact-rate-2026-12-29/LeanProof.zip) · [SHA-256 checksums](exact-rate-2026-12-29/SHA256SUMS)
 
