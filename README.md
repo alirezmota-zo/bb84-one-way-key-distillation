@@ -1,4 +1,20 @@
-# One-way key distillation at 13.4% error
+# One-way key distillation for ideal BB84
+
+**Ali Reza Motavalli** · Independent researcher · [Contact](mailto:armotresearch@gmail.com) · [Support this research](https://alirezmota-zo.github.io/donate)
+
+## 29 December 2026 — Fixed Hamming weights and the one-way positivity threshold for ideal BB84
+
+[Read the paper](threshold-2026-12-29/Paper.pdf) · [LaTeX source](threshold-2026-12-29/Paper.tex) · [Lean proof archive](threshold-2026-12-29/LeanProof.zip) · [SHA-256 checksums](threshold-2026-12-29/SHA256SUMS)
+
+For the ideal measured i.i.d. Bell-diagonal source, the paper proves a positive gross one-way asymptotic key rate per sifted bit when the bit and phase error bounds satisfy
+
+\((1-2e)^2+(1-2p)^2>1\).
+
+One sequence of classical forward protocols works uniformly over compatible joint Bell weights and all finite-dimensional purifications. In the symmetric case, the lower endpoint from this achievability theorem and the established literature upper bound give the exact positivity threshold \(q_*=(2-\sqrt{2})/4\approx 14.64466094\%\). The upper bound is external to Lean; the optimal rate function remains undetermined here. This ideal source model is not a claim of practical security for deployed devices or a net rate after authentication.
+
+The principal achievability theorem and its alternative analytic proof are formalized in Lean 4.37.0. The complete pinned source closure comprises 155 modules and 61 selected theorem endpoints; the replay instructions and evidence are included in the archive. See [reproduction instructions](threshold-2026-12-29/README.md).
+
+## Earlier paper — One-way key distillation at 13.4% error
 
 **Ali Reza Motavalli**  
 Independent researcher
@@ -7,7 +23,7 @@ Independent researcher
 
 For the ideal i.i.d. Bell-diagonal reduced source with both marginal error probabilities equal to 67/500, the paper proves a limiting gross one-way rate strictly above 1.84389 × 10⁻²⁷ bits per sifted pair. One sequence of protocols works uniformly over the compatible joint Bell weight and all finite-dimensional purifications.
 
-The proof uses an explicit reflected mixture on blocks of 8,192 sites, a finite entropy certificate and a binary Hankel assignment selected by existence. The assumptions include ideal measurements, private randomness and authenticated forward communication. The result does not address parameter estimation, general correlations between reduced pairs, the cost of authentication or practical performance. The optimal one-way threshold remains open.
+The proof uses an explicit reflected mixture on blocks of 8,192 sites, a finite entropy certificate and a binary Hankel assignment selected by existence. The assumptions include ideal measurements, private randomness and authenticated forward communication. The result does not address parameter estimation, general correlations between reduced pairs, the cost of authentication or practical performance. At the time of this earlier paper, the optimal one-way threshold remained open.
 
 ## Checking the proof
 

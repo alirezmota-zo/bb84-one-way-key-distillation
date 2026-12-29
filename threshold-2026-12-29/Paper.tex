@@ -1,0 +1,736 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{lmodern,amsmath,amssymb,amsthm}
+\DeclareMathSizes{10.95}{10.95}{8}{6}
+\DeclareMathSizes{10}{10}{8}{6}
+\DeclareMathSizes{9}{10}{8}{6}
+\DeclareMathSizes{12}{10.95}{8}{6}
+\DeclareFontFamily{OML}{lmm}{\skewchar\font127}
+\DeclareFontShape{OML}{lmm}{m}{it}{<->lmmi10}{}
+\DeclareFontShape{TU}{lmtt}{m}{n}{<->"[lmmono10-regular]:"}{}
+\usepackage[hypertexnames=false,hidelinks,pdfauthor={Ali Reza Motavalli},
+pdftitle={Fixed Hamming weights and the one-way positivity threshold for ideal BB84},pdfsubject={Uniform positive forward key rate for ideal Bell-diagonal sources}]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\newcommand{\lean}[1]{{\small\texttt{#1}}}
+\newcommand{\referenceitem}[1]{\par\addvspace{4pt}\noindent
+\hangindent=2em\hangafter=1\hypertarget{ref#1}{}\makebox[2em][l]{[#1]}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\bra}[1]{\langle #1\rvert}
+\newcommand{\E}{\mathbb E}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\ph}{\varphi}
+\newcommand{\pr}{\mathop{\rm Pr}}
+\newcommand{\err}{p_{\rm err}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\tz}{\tfrac12}
+\newcommand{\bi}{\binom}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\qstar}{q_{\ast}}
+
+
+\newtheorem{theorem}{Theorem}
+\newcommand{\citep}[1]{\hyperlink{ref#1}{[#1]}}
+\title{Fixed Hamming weights and the one-way\\positivity threshold for ideal BB84}
+\author{Ali Reza Motavalli\thanks{Independent researcher. Email \href{mailto:armotresearch@gmail.com}{\texttt{armotresearch@gmail.com}}.}\\[14pt]\small\itshape For Zohre\\[8pt]}
+\date{29 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Consider ideal i.i.d.\ Bell-diagonal pairs measured for BB84, with bit and phase error probabilities bounded by $e,p\in[0,1/2)$. We prove a positive asymptotic gross key rate per sifted raw-key bit whenever $(1-2e)^2+(1-2p)^2>1$. One sequence of classical forward protocols works uniformly over compatible joint weights and finite-dimensional purifications. In the symmetric case, combining achievability with the established upper bound gives the exact positivity threshold $(2-\sqrt2)/4$. We do not determine the optimal rate as a function of the error.
+
+Alice privately randomizes the Hamming weight of a word and sends its sum modulo two with her measured string. A half-disk estimate makes the weighted quantum decision error exceed a bound on the receiver’s logarithmic loss. A single finite list of weights preserves the inequality. The transfer to finite words uses a coherent-state limit in symmetric powers. Lean verifies strict achievability through the joint trace-distance limit. The block lengths can be enormous.
+\end{abstract}
+
+\noindent\textbf{Use of AI.} The author selected the problem, critically examined the intermediate arguments and directed the proof strategy and the search for symmetries. OpenAI ChatGPT (Astra) developed the mathematical arguments, carried out the computations and checks, wrote the Lean formalizations and drafted the manuscript.
+
+\section*{Introduction}
+
+How much noise allows even a small positive key rate after the measurements of BB84 \citep{1} have been fixed? Alice may randomize jointly over arbitrarily many of her measured bits and send authenticated public messages to Bob. He must decode from those messages, his measured string and private randomness. The difficulty is to find an advantage that survives both the choice of a compatible Bell law and the disclosure of the public messages.
+
+The construction uses a finite interval of positive magnitudes and a reflected copy for the other sign. The prior increases rapidly towards the outer endpoints. Its normalization can make the final rate extremely small. The comparison that selects the interval takes place before normalization.
+
+\newpage
+\begin{theorem}[Uniform forward achievability]\label{main}
+Let $e_0,p_0\in[0,1/2)$ satisfy
+\[
+ (1-2e_0)^2+(1-2p_0)^2>1 .
+\]
+There exist an even integer $m>0$, a finite reflected mixture of uniform Hamming shells with positive rational masses, and a sequence of forward protocols on $mn$ sifted pairs, with $n$ tending to infinity. The key alphabet has size $L_n$, a power of two, and the public transcript $T_n$ has log alphabet size $O(n)$. For some $R>0$,
+\[
+ \frac{\log_2 L_n}{mn}\longrightarrow R,\qquad
+ \sup_{\rho}\ \frac12\left\|
+ \rho_{K_AK_BT_n E}-\tau_{K_AK_B}\otimes\rho_{T_n E}
+ \right\|_1\longrightarrow0 .
+\]
+Here $\tau$ assigns equal probabilities to matching keys. The supremum is over all finite-dimensional purifications of tensor powers of a two-qubit Bell-diagonal state with bit and phase error probabilities at most $e_0,p_0$, respectively.
+\end{theorem}
+
+The protocol sequence precedes the choice of source. Within a pair, the bit and phase errors may be correlated. Across pairs, the reduced state is a product. The purifying register may be global. The distance includes both keys, the mask, the public bin and the side register. It averages over the transcript and need not be small conditional on every rare record. We assume private randomness and ideal authentication. The rate is gross of authentication costs. The theorem concerns the source after sifting and gives no guarantee for a deployed device.
+
+\subsection*{Threshold and rate}
+
+For symmetric errors write $q$ for both marginals. To specify the rate question of \citep{21}, let $\omega$ range over Bell laws with those marginals. In bits, the regularized one-way expression for a fixed measured source is \citep{4}
+\[
+ r(\omega)=\lim_{d\to\infty}\frac1d
+ \sup_{P_{V,U\mid Z^d}}\bigl\{
+ H(V\mid U E^d)-H(V\mid U Y_{\rm raw}^d)\bigr\}.
+\]
+Here $Z$ and $Y_{\rm raw}$ are the two measured bits, $U$ is public and $V$ is the prospective secret variable. The supremum allows arbitrary finite classical block maps. Write $r(q)=\inf_\omega r(\omega)$. The best rate guaranteed by a single sequence simultaneously for all $\omega$ is a separate operational optimization. One common positive rate gives a lower bound for both quantities, without interchanging the infimum and the optimization.
+
+On the diagonal Theorem~\ref{main} gives every $0\le q<\qstar$, where
+\[
+ \qstar=\frac{1-1/\sqrt2}{2}
+        =\frac{2-\sqrt2}{4}=0.146446609406726\ldots .
+\]
+The established symmetric-extension bound \citep{5} and the BB84 upper bound of Smith and Smolin \citep{6} supply the upper endpoint. In the latter bound the binary entropy terms coincide at $2\qstar(1-\qstar)=1/4$. Thus $\sup\{q\in[0,1/2]\mid r(q)>0\}=\qstar$, and the same positivity supremum holds for the uniform guarantee. The upper bound is external to the Lean proof. The construction applies strictly below the endpoint.
+
+\subsection*{Relation to earlier work}
+
+Smith, Renes and Smolin \citep{7} studied noisy repetition. Kern and Renes \citep{8} reported a numerical BB84 point of about $12.9379\%$ at length 500. The binary symmetric and pure-state channel pair appears in Tikku, Berta and Renes \citep{9}. The translated distributions of Hayashi and Salek \citep{10} allow correlated classical inputs at each block length. See also the optimization study \citep{11}.
+
+Titov \citep{12} used reflected trusted mixtures, the public XOR mask and a common phase reference with a conditional bit flag. For $x=(1-2e)^2$, $y=(1-2p)^2$, his unequal-error condition is $x+y-1>xy/4$ for interior errors. He explicitly left the strip $1<x+y\le1+xy/4$ open. His symmetric guarantee is $q<1-\sqrt3/2$. Mergen's 12 December draft \citep{22}, Theorem~4, gives the same symmetric range for fixed measured i.i.d.\ Bell-diagonal sources, with a public XOR mask, and leaves the gap to the upper endpoint open.
+
+The author's earlier paper \citep{13} treated one point in that strip, $q=13.4\%$, with a shared private bias on 8,192 sites and a gross rate above $1.84389\times10^{-27}$ bits per pair. That sampler induces a mixture of binomial weight laws. Here Alice chooses the weight directly from a finite list and samples uniformly within the selected shell. Both the weight distribution and the block length can depend on the requested error bounds.
+
+Yu \citep{14} gives the same squared-bias condition for positive quantum and private capacity in the independent-flip channel. The two largest Bloch singular values there are $1-2e$ and $1-2p$ in some order. Yu uses oscillator signals, coherent Dicke superpositions and a quantum decoder. The half-line analytic method and the transfer to a finite system are important precedents. Goel \citep{15}, Lemma~4.1 and Section~4.1, already uses the square-root transformation and half-disk harmonic measure with a growing Gaussian weight in a quantum distillation argument. Related quantitative estimates appear in \citep{16}. Here the analytic quantity is a vacuum-to-effect matrix element. Its bound applies to the wrong-decision probability under a positive classical prior. The required physical realization is a probability distribution on measured words, and Bob sees only classical data.
+
+Shi, Ling, Gu, Du and Ma \citep{17} obtain $20\%$ for general classical postprocessing with advantage distillation. That model permits interactive discussion. Theorem~\ref{main} restricts distillation messages to the forward direction.
+
+Sections 1--6 construct the strict gap. Section 7 gives the forward code. Section 8 provides a second analytic argument. Section 9 identifies the formal statements and their dependencies.
+
+\section{A binary experiment that suffices}
+From now on logarithms are natural unless their base is indicated. A bit $z$ represents the sign $(-1)^z$. Write a Bell pair as
+\[
+ \ket{\Phi_{df}}=2^{-1/2}\sum_{z=0}^1(-1)^{fz}\ket{z,z\oplus d}.
+\]
+The distribution of $(D,F)$ has $\pr(D=1)\le e$, $\pr(F=1)\le p$. Alice and Bob measure in the computational basis. The raw outcomes are $Z$ and $Z\oplus D$. We choose strictly positive design bounds $e,p<1/2$ inside the stated region. Any smaller actual bounds, including zero, are allowed. The bounds can be increased slightly within the strict region whenever a margin is needed.
+
+\subsection*{The private word}
+For each block of $m$ pairs, Alice chooses a fair sign $S$ independently of the pairs. Given $S=s$, she draws a word $X$ according to $P_s$. She announces $U=Z^m\oplus X$. Bob adds $U$ to his raw outcomes, obtaining $Y=X\oplus D^m$. Neither the selected weight nor the word is announced. The outer code uses independent copies of this private experiment.
+
+For the design calculation let $Y$ use independent crossover $e$. The second marginal uses the one-qubit states
+\[
+ \ket{\ph_z(p)}=\sqrt{1-p}\ket0+(-1)^z\sqrt p\ket1,\qquad
+ R_s=\sum_{x\in\{0,1\}^m} P_s(x)\ket{\ph_x(p)}\bra{\ph_x(p)}
+\]
+with a word subscript denoting the tensor product. Set
+\[
+ B=H(S\mid Y),\qquad
+ P_{\rm g}=\frac12+\frac14\norm{R_+-R_-}_1,\qquad
+ \err=1-P_{\rm g}.
+\]
+Here $P_{\rm g}$ is the optimal binary guessing probability. The formulas follow by testing the positive spectral part of the difference. The target is
+\begin{equation}
+ \err>B. \tag{1}
+\end{equation}
+Section 7 shows directly that every positive rate below
+\begin{equation}
+ \frac{-\log P_{\rm g}-B}{m\log 2}\ \ge\ \frac{\err-B}{m\log 2} \tag{2}
+\end{equation}
+in bits per sifted pair is achievable. The use of $\err$ avoids entropy differences between large quantum matrices. The classical cost in (1) is in nats.
+
+\subsection*{The relevant coordinates}
+Put $a=1-2p$, $b=\sqrt{1-a^2}$, $c=1-2e$, $d=\sqrt{1-c^2}$ and $\nu=b^2d^2/(a^2c^2)$.
+The exact condition $\nu<1$ is $a^2+c^2>1$. Sections 2--4 establish a finite list of real coordinates for this range. Sections 5--6 realize it with private binary words.
+
+\section{Keeping the receiver's cost bounded}
+Consider a real coordinate $s x$ with $x>0$ and $s=\pm1$. The two separate outputs are
+\[
+ Y_\infty=s x+\sqrt{\nu}\,G,\qquad
+ \ket{\psi_{s x}}=e^{-x^2/8}\sum_{j=0}^{\infty}
+ \frac{(s x/2)^j}{\sqrt{j!}}\ket j,\qquad G\sim N(0,1).
+\]
+The second vector has norm one. Its overlap at real coordinates $u,v$ is $e^{-(u-v)^2/8}$. Only finite lists of these vectors will be needed by the code.
+
+Choose $1<\lambda<1/\nu$ and give each sign the same unnormalized weight $w(x)\dd x=e^{\lambda x^2/2}\dd x$ on $[0,L]$. The joint normalization is $Z_L=2\int_0^L w(x)\dd x$. We compare costs \emph{before} dividing by $Z_L$. Nothing requires a probability measure on the entire half-line.
+
+\subsection*{A soft decision rule}
+Take $\gamma>\lambda/[2(1-\lambda\nu)]$. Predict sign $s$ given $y$ with probability
+\[
+ Q(s\mid y)=\frac{1}{1+\exp(-s\gamma y|y|)},\qquad
+ \ell(s,y)=-\log Q(s\mid y).
+\]
+Its expected log loss bounds the conditional entropy from above by nonnegativity of classical relative entropy. For $s=+$ and $y\ge0$, $\ell(+,y)\le e^{-\gamma y^2}$.
+
+Write $\delta=\gamma/(1+2\gamma\nu)-\lambda/2>0$. For every $t\ge 1$ the soft loss obeys
+\[
+ \ell(+,y)\le(1+4\gamma)\exp(t^2/(4\gamma)-ty).
+\]
+For $y\ge0$ this follows by completing the square in the bound
+$e^{-\gamma y^2}$. For $y<0$, use $\ell(+,y)\le1+\gamma y^2$
+and $y^2\le4e^{-y}$. Also $\ell(s,y)=\ell(+,sy)$.
+
+\paragraph{Conditional loss at a fixed weight.}
+Put $d_0=b/(ac)$ and let the input word have $k$ ones with
+$(m-2k)/\sqrt m\to az/b$ where $z=sx$ and $x>0$.
+For $Y_m=d_0\sum_i(-1)^{Y_i}/\sqrt m$, independence of the bit
+errors gives the conditional moment
+\[
+ \E e^{-tsY_m}=M_c(u)^{m-k}M_{-c}(u)^k,\qquad
+ u=-tsd_0/\sqrt m,\qquad M_c(u)=\cosh u+c\sinh u .
+\]
+As $m$ grows, $k/m\to1/2$. The logarithm of the moment equals
+\[
+ (m-2k)\log M_c(u)+k\log\big(1+(1-c^2)\sinh^2u\big)
+ \longrightarrow -tx+\nu t^2/2,
+\]
+since $\log M_c(u)=cu+o(u)$ and $(1-c^2)d_0^2=\nu$.
+Taking $t=1+2\gamma x/(1+2\gamma\nu)$ now gives, for each sign,
+\[
+ \limsup_{m\to\infty}\E\ell(s,Y_m)\le C(x),\qquad
+ w(x) C(x)=f(x)=(1+4\gamma)e^{\nu/2+1/(4\gamma)}e^{-\delta x^2}.\tag{3}
+\]
+The same bound holds for the Gaussian observation by its moment
+generating function.
+
+The function $f$ is integrable on the whole real line. The soft prediction is used to bound entropy. Section 7 decodes with a finite family of likelihoods.
+
+\subsection*{Why look at the opposite tail?}
+For a successful construction the quantum reference must have more residual uncertainty, even after allowing every binary measurement. For the vacuum state, at least one of the two decisions incurs error at least $1/2$. The next estimate propagates this fact along one real ray using analyticity.
+
+\section{A half disk forces quantum error}
+Yu's reflected Gaussian signals \citep{14} and Goel's finite-radius argument \citep{15} motivate the following estimate. Goel also uses a position measurement for the receiver, and the side-information estimate there exploits coherence within each input wavefunction. We need a bound for every binary effect with the input averaged according to a positive classical law.
+
+Let $M_s$ be the effect for deciding the \emph{wrong} sign when the true sign is $s$. Thus $0\le M_s\le I$ and $M_++M_-=I$. Write
+\[
+ D_s=\int_0^L w(x)\bra{\psi_{s x}}M_s\ket{\psi_{s x}}\dd x.
+\]
+Choose $s$ so that $\bra0M_s\ket0\ge1/2$, and put $M=M_s$. Fix $h=1/8$, $L\ge1$ and $T=L^2$. Form
+\[
+ C_z=\sum_{j\ge0}\frac{(z/2)^j}{\sqrt{j!}}\ket j,
+ \qquad F(w)=\langle 0|M|C_{s\sqrt w}\rangle .
+\]
+Use the upper half-plane square root, continuous up to the diameter. The vector series converges locally uniformly, so $F$ is analytic in the open upper half disk. Since $\norm{C_z}^2=e^{|z|^2/4}$,
+\[
+ |F(w)|\le e^{|w|/8},\qquad
+ |F(ih)|\ge\tfrac12-\sqrt{e^{h/4}-1}>\tfrac14.
+\]
+The second bound subtracts the norm of the nonvacuum part.
+
+\subsection*{Harmonic measure at the interior point}
+The upper half disk of radius $T$ has harmonic measure at $ih$ with density on its diameter
+\[
+ K(t)=\frac h\pi\left(\frac1{t^2+h^2}-\frac{T^2}{T^4+h^2t^2}\right),\quad |t|<T .
+\]
+For example, the map $w\mapsto-(w+T^2/w)$ sends the half disk conformally to the upper half-plane. The pole goes to $i(T^2/h-h)$ and the arc to $[-2T,2T]$. Pulling back the upper half-plane Poisson density gives $K$. The arc has mass $4\arctan(h/T)/\pi\le4h/(\pi T)$. Direct integration gives
+\begin{align}
+ J_T:=\int_0^T tK(t)\dd t
+ &=\frac h{2\pi}\left[\log(1+T^2/h^2)
+ -\frac{T^2}{h^2}\log(1+h^2/T^2)\right]\notag\\
+ &\ge\frac h{2\pi}\big[\log(1+T^2/h^2)-1\big]. \tag{4}
+\end{align}
+
+\subsection*{What the boundary can contribute}
+Apply the subharmonic mean inequality to $\log|F|$. At zeros one may first use $\tfrac12\log(|F|^2+\epsilon^2)$ and pass to the decreasing limit with a common upper bound. The arc contributes at most $h/(2\pi)$ by the growth bound. The negative diameter contributes at most $J_T/8$. The decisive constraint comes from the positive diameter.
+
+\section{One finite list with a strict gap}
+Put $g(t)=|F(t)|e^{(2\lambda-1)t/8}$ for $0<t<T$. Cauchy--Schwarz applied to $M^{1/2}$ and $\bra0M\ket0\le1$ give
+\[
+ g(x^2)^2\le e^{\lambda x^2/2}\bra{\psi_{s x}}M\ket{\psi_{s x}} .
+\]
+For $x>0$ we have $xK(x^2)\le\min\{x/(\pi h),1/(2\pi x)\}\le 2/\pi<1$. Under $t=x^2$ this gives $\int_0^T g^2K\le2D_s$. Extend $g$ by zero to the remaining boundary. Jensen's inequality on the full harmonic probability measure and $\log g\le\tfrac12\log(1+g^2)$ give
+\[
+ \int_0^T K(t)\log g(t)\dd t\le\tfrac12\log(1+2D_s).
+\]
+Subtracting $(2\lambda-1)J_T/8$ for the weight and combining the three boundary pieces,
+\[
+ -\log4\le \log |F(ih)|\le
+ \frac h{2\pi}-\frac{\lambda-1}{4}J_T+\frac12\log(1+2D_s).
+\]
+It follows for \emph{every} binary measurement, including those depending on $L$, that
+\begin{equation}
+ \boxed{\ D_++D_-\ \ge\
+  \frac{\exp((\lambda-1)J_T/2-h/\pi)}{32}-\frac12 .\ } \tag{5}
+\end{equation}
+This grows without bound by (4). The available interval $1<\lambda<1/\nu$ is exactly where (3) and (5) can both be used. At $\nu=1$ the interval closes.
+
+\subsection*{Choose the cutoff first}
+
+Define $q_s(x)=\bra{\psi_{sx}}M_s\ket{\psi_{sx}}$. For every effect $0\le M\le I$ the overlap formula gives
+\[
+ |\bra{\psi_x}M\ket{\psi_x}-\bra{\psi_y}M\ket{\psi_y}|
+ \le 2\norm{\psi_x-\psi_y}\le |x-y|.
+\]
+Use the preceding divergence bound to choose $L$ so that
+$D_++D_->4\int_{\mathbb R}f(x)\dd x+4$ for every measurement.
+For an integer $J>2L^2w(L)$ put $d_1=L/J$, $x_i=i d_1$ for
+$1\le i\le J$, and take rational masses
+$d_1w(x_i)<u_i<2d_1w(x_i)$.
+Since $f$ decreases on the positive ray,
+$C_*=\sum_i u_i C(x_i)\le2\int_0^L f(x)\dd x$.
+The sum $q_\infty=q_++q_-$ of the two unweighted error functions
+is nonnegative and $2$-Lipschitz by the coherent overlap formula.
+On cell $i$ we have $w(x)q_\infty(x)\le w(x_i)(q_\infty(x_i)+2d_1)$.
+Consequently
+\[
+ D_++D_-\le \sum_i u_i q_\infty(x_i)+2Jd_1^2w(L)
+ < \sum_i u_i q_\infty(x_i)+1 .
+\]
+In particular $\sum_i u_i q_\infty(x_i)>2C_*+2$ for every binary
+measurement. The grid and masses remain fixed as $m$ grows.
+Write $Z=2\sum_i u_i$ for the total of the two signs. A decision on a finite span extends to the full space by choosing either outcome on its orthogonal complement.
+
+\section{Uniform Hamming shells and spin sectors}
+Index the $2J$ signed coordinates by $z_i$. Given $S=s$, choose one of the positive magnitudes with probabilities proportional to $u_i$ and use its signed coordinate $z=s x_i$. For even $m$ choose
+\[
+ k(z)=\operatorname{round}\!\left(\frac{m-(a/b)z\sqrt m}{2}\right)
+\]
+and draw $X$ uniformly among words with exactly $k(z)$ ones. Break ties by reflection, so $k(-z)=m-k(z)$. For our fixed list, all weights are valid for large $m$. Denote them by $k_i$.
+
+The rounded weights satisfy the hypothesis of the conditional moment estimate in Section 2. Thus for any fixed $\epsilon>0$ and all large $m$, averaging the two signs in (3) gives $B\le 2C_*/Z+\epsilon$.
+
+\subsection*{One rank per weight in each symmetric power}
+Let $V$ have columns $\ket{\ph_0(p)},\ket{\ph_1(p)}$, let $P_k$ denote the weight projector, and $D_l^{(n)}$ the normalized uniform superposition of words of weight $l$. With a uniform shell the reference density is $V^{\otimes m}P_k(V^{\otimes m})^*/\bi mk$. For real two-by-two $G$, let $\Sym^n G$ denote the restriction of $G^{\otimes n}$ to symmetric tensors. We will use
+\begin{equation}
+ (\Tr G)^m=\sum_{j=0}^{\lfloor m/2\rfloor}d_j
+   (\det G)^j\Tr(\Sym^n G),
+ \quad n=m-2j,\qquad d_j=\bi mj-\bi m{j-1}. \tag{6}
+\end{equation}
+The binomial at $-1$ is zero. We use normalized symmetric basis vectors $D_l^{(n)}$ throughout.
+
+\subsection*{From shell probabilities to trace norms}
+
+We use two finite interpolation arguments. The first
+expresses an arbitrary shell law by tensor powers. The second recovers
+the trace norm of a signed difference from its trace moments. This
+suffices to transfer the binary decision problem to the sectors in~(6).
+
+\paragraph{Interpolation in the weight.}
+
+For a real function $f$ on $\{0,\ldots,m\}$ put
+\[
+ R(f)=V^{\otimes m}\operatorname{diag}_{x}\big(f(|x|)\big)
+              (V^{\otimes m})^*,\qquad
+ S_j(G)=(\det G)^j\Sym^{m-2j}G.
+\]
+Here $0\le j\le\lfloor m/2\rfloor$. Write $n=m-2j$ within a sector and set
+\[
+ R_j(f)=S_j(V)\operatorname{diag}_{0\le l\le n}\big(f(j+l)\big)S_j(V)^* .
+\]
+For $R_s=R(f_s)$ the entry $f_s(k)$ is the probability of an
+\emph{individual} word of weight $k$ conditional on sign $s$.
+
+On polynomials of degree at most $m$, define the linear functional
+$\Lambda_f$ by $\Lambda_f(t^k)=f(k)$. Let $L_l$ be the Lagrange basis
+polynomial for the node $l$ among $0,\ldots,m$. Applying $\Lambda_f$
+to the interpolation formula for $t^k$ gives
+\[
+ f(k)=\sum_{l=0}^m\alpha_l l^k,\qquad
+ \alpha_l=\Lambda_f(L_l),\qquad 0\le k\le m ,
+\]
+with $0^0=1$. Equivalently, these coefficients solve an invertible
+Vandermonde system.
+For $D(t)=\operatorname{diag}(1,t)$, the tensor action of $D(t)$ on a
+word is multiplication by $t^{|x|}$. On the normalized symmetric basis,
+$S_j(D(t))$ has diagonal entries $t^{j+l}$. Both actions preserve
+products and adjoints. Consequently, with $A_l=VD(l)V^*$,
+\[
+ R(f)=\sum_{l=0}^m\alpha_l A_l^{\otimes m},\qquad
+ R_j(f)=\sum_{l=0}^m\alpha_l S_j(A_l).
+\]
+The coefficients need not be probabilities.
+
+\paragraph{Trace moments.}
+Write $\chi_n=\Tr(\Sym^n G)$.
+The normalized shell basis gives
+\[
+ \chi_n=\sum_{l=0}^n [t^l]\,
+  (G_{10}+G_{11}t)^l(G_{00}+G_{01}t)^{n-l}.
+\]
+Indeed, for a row word of weight $l$, the indicated coefficient sums
+the tensor entries over column words of weight $l$. Averaging over the
+row shell gives the diagonal matrix element. Put
+$P=G_{00}+G_{01}t$ and $Q=G_{10}+G_{11}t$.
+The polynomial identity
+$PQ=G_{00}Q+t(G_{11}P-\det G)$ gives a recurrence for the interior
+terms. Multiply by $Q^lP^{n-l}$ and extract the coefficient of
+$t^{l+1}$ for $0\le l\le n$. Summing and adding the two end terms
+$G_{00}^{n+2}$ and $G_{11}^{n+2}$ gives
+\[
+ \chi_0=1,\qquad \chi_1=\Tr G,\qquad
+ \chi_{n+2}=(\Tr G)\chi_{n+1}-(\det G)\chi_n .
+\]
+Multiplication of $(\det G)^j\chi_n$ by $\Tr G$ thus gives the sum of
+$(\det G)^j\chi_{n+1}$ and $(\det G)^{j+1}\chi_{n-1}$, with the second
+term omitted at $n=0$. Induction with Pascal's identity gives
+$(\Tr G)^m=\sum_j d_j\Tr S_j(G)$ with the multiplicities in~(6).
+Expand $R(f)^k$ in ordered products. Applying this last identity to
+each product $A_{l_1}\cdots A_{l_k}$ yields
+\[
+ \Tr\big(R(f)^k\big)=\sum_j d_j\Tr\big(R_j(f)^k\big),\qquad k\ge1.
+\]
+The order of multiplication is the same in each representation.
+
+Take $f=f_+-f_-$ and let $H=R(f)$ and $H_j=R_j(f)$. These are real
+symmetric matrices. On the finite union of their spectra and $\{0\}$,
+Lagrange interpolation gives a polynomial $P_0$ taking the values
+$|t|/t$ at nonzero nodes and zero at the origin. The polynomial
+$tP_0(t)$ has no constant term. Applying the moment identity to it gives
+$\Tr|H|=\sum_j d_j\Tr|H_j|$, including singular blocks.
+Take an effect $M_j$ equal to the identity on the negative eigenspace
+of $H_j$ and zero on the positive eigenspace. Its action on the kernel
+does not affect the cost. Then $2\Tr(M_j H_j)=\Tr H_j-\Tr|H_j|$. Using the first moments
+of $R_\pm$ as well, we obtain
+\[
+ 2\err=\sum_j d_j\big\{\Tr(M_jR_j(f_+))
+                 +\Tr((I-M_j)R_j(f_-))\big\}.
+\]
+Each summand is nonnegative. The identity compares optimal values
+without constructing a simultaneous change of basis on the full word space.
+
+\section{The coherence that survives the shell average}
+
+In sector $j$ absorb the multiplicity $d_j$ into the unnormalized column for signed atom $i$, setting it to zero at invalid indices. At valid indices put
+\[
+ v_{j,i}=\sqrt{d_j/\bi m{k_i}}\,(\det V)^j\Sym^n V\,D_{k_i-j}^{(n)}.
+\]
+Write $G_j(i,l)=\langle v_{j,i},v_{j,l}\rangle$, $\pi_j=\bi mj p^j(1-p)^{m-j}$, $r=(1-a)/(1+a)$ and $u'_i=k_i-j$. Let $T_{n,r}(l\mid k)$ be the transition between input and output weights under a sign channel of correlation $r$. For valid indices,
+\begin{equation}
+ \frac{G_j(i,l)}{\pi_j}=
+ \frac{n+1}{m-j+1}\frac{2^m}{\sqrt{\bi m{k_i}\bi m{k_l}}}
+ \sqrt{T_{n,r}(u'_i\mid u'_l)T_{n,r}(u'_l\mid u'_i)} . \tag{7}
+\end{equation}
+Indeed $V^*V$ has diagonal $1$ and off-diagonal $a$. Dividing by $1+a$ gives the sign channel. Between normalized uniform vectors the class-size factors cancel in the geometric mean of the two transitions by symmetry. Also $|\det V|^{2j}(1+a)^n=2^m p^j(1-p)^{m-j}$.
+
+\subsection*{The lattice calculation}
+Write $H_n(k)=n-2k$ and let $g_v$ be the centered normal density of variance $v$. For fixed $|r|<1$ along sequences with both scaled signed weights convergent,
+\[
+ \frac{\sqrt n}{2}T_{n,r}(l\mid k)=
+ g_{1-r^2}\left(\frac{H_n(l)-rH_n(k)}{\sqrt n}\right)+o(1).
+\]
+In Fourier inversion use $[-\pi/2,\pi/2]$ with factor $1/\pi$ by parity. Each centered characteristic function equals $1-(1-r^2)t^2/2+O(|t|^3)$ and has squared modulus $1-(1-r^2)\sin^2t$. At $t=u/\sqrt n$ the product converges uniformly on compact sets to the Gaussian transform and is dominated by $e^{-2(1-r^2)u^2/\pi^2}$. The remaining phase has modulus one. This proves the estimate, including $r=0$ for the denominator of (7).
+
+Along any sequence with $j/m\to p$, $n/m\to a$. Put $s_i=a z_i/b$. Since $H_n(u'_i)=\sqrt m\,s_i+O(1)$, (7) tends to
+\[
+ \frac{2a}{(1+a)\sqrt{a(1-r^2)}}\exp\!\left[
+ \frac{s_i^2+s_l^2}{4}-
+ \frac{(s_i-rs_l)^2+(s_l-rs_i)^2}{4a(1-r^2)}\right]
+ = e^{-(z_i-z_l)^2/8} .
+\]
+Here $a(1-r^2)=(1-r)^2$.
+
+\paragraph{Uniform transfer of the decisions.}
+Put $Z_+=\sum_i u_i=Z/2$, summing over the positive magnitudes.
+For $\alpha=(s,i)$ write $z_\alpha=sx_i$ and use the rounded weight
+$k_\alpha$. The individual word probabilities are
+\[
+ f_s(k)=\frac1{Z_+}\sum_{i=1}^J
+       \frac{u_i\,\mathbf 1_{\{k=k_{(s,i)}\}}}{\binom{m}{k_{(s,i)}}}.
+\]
+Retain the sectors
+$\mathcal J_m=\{j\in\{0,\ldots,m\}\mid |j/m-p|\le m^{-1/4}\}$.
+For large $m$ they satisfy $2j\le m$ and
+$j\le k_\alpha\le m-j$ for every atom. In such a sector the columns
+\[
+ v_{j,\alpha}=
+ \sqrt{\frac{d_j}{\binom{m}{k_\alpha}}}\,S_j(V)D^{(n)}_{k_\alpha-j}
+\]
+satisfy $d_jR_j(f_s)=Z_+^{-1}\sum_i u_i
+v_{j,(s,i)}v_{j,(s,i)}^*$. Write
+$\pi_j=\binom{m}{j}p^j(1-p)^{m-j}$. The Gram matrix of the columns
+$v_{j,\alpha}/\sqrt{\pi_j}$ is $G_j/\pi_j$ in~(7).
+The local limit estimate on the parity lattice gives $G_j/\pi_j\to K$ with
+$K_{\alpha\beta}=\exp(-(z_\alpha-z_\beta)^2/8)$ along every sequence
+$m\to\infty$, $j/m\to p$. Hence this convergence is uniform on
+$\mathcal J_m$.
+
+Two lists with the same Gram matrix are isometric on their spans,
+since corresponding linear combinations have equal squared norms.
+Extend this isometry by zero on the orthogonal complement. Pulling an
+effect back by this contraction preserves its expectations on the list,
+and the complementary expectations agree there too. Thus the sector
+test can be evaluated on the columns of $X_j=\sqrt{G_j/\pi_j}$.
+Likewise a test on the columns of $Y_0=\sqrt K$ gives a test on the
+coherent vectors. For every $0\le E\le I$ and every $\alpha$,
+\[
+ \big|(X_j E X_j-Y_0 E Y_0)_{\alpha\alpha}\big|
+ \le \norm{X_j-Y_0}_{\rm op}
+         \big(\norm{X_j}_{\rm op}+\norm{Y_0}_{\rm op}\big).
+\]
+This follows by expanding the difference in two terms.
+Continuity of the positive square root in the fixed list dimension
+makes the right side tend to zero uniformly, also for $I-E$.
+
+For $C_*=\sum_i u_i C(x_i)$ the coherent error sum exceeds $2C_*+2$
+for every test. Once the bound on each diagonal difference is below
+$1/(4Z_+)$, the total loss on summing over both signs with weights
+$u_i$ is at most $1/2$. Hence on every retained sector
+\[
+ \frac{d_j Z_+}{\pi_j}
+ \big\{\Tr(M_jR_j(f_+))+\Tr((I-M_j)R_j(f_-))\big\}
+ > 2C_*+3/2 .
+\]
+Chebyshev's inequality gives
+$\sum_{j\in\mathcal J_m}\pi_j\ge1-p(1-p)/\sqrt m$.
+Restoring the factors $\pi_j$ and dropping the other sectors gives
+$2Z_+\err>2C_*+1$ for large $m$. The receiver estimate gives
+$B\le C_*/Z_++1/(4Z_+)$ for large $m$. In particular,
+$\err>B$ for a common finite even block length.
+
+\section{A fixed code for the product source}
+
+Choose $e>e_0$ and $p>p_0$ strictly inside the region of Theorem~\ref{main}. Such a choice is possible by continuity, including when a requested bound is zero. Fix the sampler of Sections 4--6 at this design point.
+Write $q,r,t$ for the bit, phase and simultaneous error probabilities.
+The single-pair weights in the order $00,10,01,11$ are
+$(1-q-r+t,q-t,r-t,t)$. We allow $0\le q\le e_0$, $0\le r\le p$
+and $0\le t\le\min(q,r)$. The reduced state on $N=mn$ pairs is the
+tensor power of this Bell mixture. Its purification may be any global
+finite-dimensional purification.
+
+Fix the private word laws and evaluate $B$ and $P_{\rm g}$ at $e,p$,
+where $e_0<e<1/2$ and $p<1/2$. The gap gives
+$\Delta=-\log P_{\rm g}-B\ge\err-B>0$.
+Given $0<r_0<\Delta$, put
+\[
+ \delta=(\Delta-r_0)/3,\qquad
+ M=\lceil\exp(n(B+2\delta))\rceil,\qquad
+ L=2^{\lfloor nr_0/\log 2\rfloor}.
+\]
+Independently for each sign string $v$, assign a uniform pair
+$h(v)=(K(v),J(v))$ of key and bin labels, with $L$ keys and $M$ bins.
+We select one map in advance for each $n$. The entire public transcript
+is $T=(U,J)$, including the $N$-bit mask $U=Z^N\oplus X^N$.
+There is no public seed.
+
+\paragraph{One decoder.}
+Bob independently flips each corrected bit privately with probability $\theta=e-e_0$.
+The resulting crossover $u=q+\theta-2q\theta$ lies in $[\theta,e]$.
+For the one-block law $W_u(s,y)$ of sign and output word define
+$i_u(s,y)=\log[2W_u(s,y)/\sum_{s'}W_u(s',y)]$.
+Its mean is at least $I_*=\log 2-B$ by degradation to crossover $e$.
+All entries are positive. By compactness the variances are bounded and
+a finite set $A\subset[\theta,e]$ approximates both $i_u$ and $\log W_u$
+within $\alpha=\delta/4$ entrywise, using the same point for both.
+For output blocks $y_1,\ldots,y_n$, list the strings satisfying
+\[
+ \sum_{a\in A}\exp\bigg(\sum_{j=1}^n i_a(v_j,y_j)\bigg)
+ \ \ge\ \exp(n(I_*-2\alpha)).
+\]
+Bob takes a key represented in the announced bin on this list, with a
+fixed default if there is no such key. Chebyshev's inequality bounds the miss
+probability uniformly by $C/n$. Summing over strings bounds the list
+size by $|A|\exp(n(B+2\alpha))$. To bound collisions simultaneously,
+weight the number of other listed strings in the true bin by
+$\exp(n\alpha)\sum_{a\in A}W_a^{\otimes n}$, which dominates every
+actual joint law after Bob's flips. The resulting common bound has
+expectation at most $|A|^2\exp(n(B+3\alpha))/M$, hence at most
+$\exp(n(B+\delta))/M$ for large $n$.
+
+\paragraph{Averaging the same map.}
+For background on the second moment method and universal hashing, see \citep{19} and \citep{20}. In the canonical purification the public mask changes the phase
+$(-1)^{F\cdot Z^N}$ to $(-1)^{F\cdot X^N}$ by a controlled unitary.
+The bit flag is recovered from the phase reference by the diagonal
+Kraus operators with entries $\sqrt{\pr(D=d\mid F=f)}$, retaining
+$d$ in an orthogonal register and using any conditional law on a
+null phase column. The reference at $p$ suffices for every $r\le p$ by adjoining
+vectors with overlap $(1-2p)/(1-2r)$ to the signals at $r$ and then
+tracing them out. Equality of Gram matrices gives the isometry.
+For each label $(k,j)$ put
+\[
+ c_{kj}(v)=\mathbf 1_{\{J(v)=j\}}
+    \big(\mathbf 1_{\{K(v)=k\}}-1/L\big),\qquad
+ A_{kj}=2^{-n}\sum_v c_{kj}(v)\bigotimes_i R_{v_i}.
+\]
+This centering keeps the actual bin marginal. Let
+$D^2=R_-+(R_+-R_-)_++\varepsilon I$ with $D>0$.
+Writing $R_s=DF_s$ gives $\norm{F_s}_2^2\le1$ since
+$0\le D^{-1}R_sD^{-1}\le I$. The centered coefficients are independent
+across strings and $\sum_{kj}c_{kj}(v)^2\le1$. Thus
+\[
+ \mathbb E_h\sum_{kj}\norm{(D^{-1})^{\otimes n}A_{kj}}_2^2
+ \le 2^{-n}.
+\]
+Schatten H\"older bounds each trace norm by
+$\norm{D^{\otimes n}}_2$ times the corresponding Hilbert--Schmidt norm
+above. Apply Cauchy--Schwarz over the $LM$ labels and the random map.
+As $\varepsilon\downarrow0$, $\Tr D^2\to 2P_{\rm g}$, giving
+\[
+ \tfrac12\mathbb E_h\sum_{kj}\norm{A_{kj}}_1
+ \le \tfrac12\sqrt{LM P_{\rm g}^n}.
+\]
+
+Choose $h$ with the sum of the collision and secrecy bounds at most its
+mean. Replacing Bob's key by Alice's costs at most the mismatch probability.
+The flag channel contracts trace distance and changing the purification
+preserves it on the purifying support. With $\tau$ uniform on matching
+keys, the common bound is
+\[
+ \tfrac12\norm{\rho_{K_AK_BTE}-\tau_{K_AK_B}\otimes\rho_{TE}}_1
+ \le C/n+\frac{\exp(n(B+\delta))}{M}
+          +\tfrac12\sqrt{LM P_{\rm g}^n}\longrightarrow0 .
+\]
+The public alphabet has size $2^N M$ and the gross rate tends to
+$r_0/(m\log 2)$. Any strict target at $e_0$ survives increasing the
+design crossover slightly, by continuity of finite-alphabet entropy.
+
+Taking $r_0=1/(8Z_+)$ is valid by the last two estimates of Section 6 and $-\log P_{\rm g}\ge 1-P_{\rm g}$. All the bounds hold for the same code, uniformly over the joint parameter and purification. This proves Theorem~\ref{main}. \hfill$\square$
+
+\subsection*{Relation to the entropy formulation}
+
+For the fixed-source rate expression in the introduction take $V=S$ and $U$ equal to the public mask on one block. The mask correction gives $H(S\mid U E^m)\ge-\log P_{\rm g}$ by the guessing interpretation of conditional min-entropy \citep{18} and its upper bound by conditional von Neumann entropy. Indeed the reference at $p$ produces every smaller phase marginal by the isometry above followed by a partial trace and the flag channel. Also $H(S\mid U Y_{\rm raw}^m)\le B$ by degradation. Repeating the block and converting nats to bits gives (2) as a lower bound in the regularized expression, uniformly over the joint parameter.
+
+\subsection*{Scope of the reduction}
+
+Renner, Gisin and Kraus \citep{2}, Section II.A, describe permutation and bilateral symmetrization. Symmetry alone does not imply a product law. For the fixed-block reduction via de Finetti, see Renner \citep{23}, Corollary 6.5.2. There the block length is fixed before the number of blocks grows, the public block data enter both conditional entropies, and the minimum is over a neighborhood of the accepted test laws. For our finite map the separate secrecy and reconciliation bounds give a strict common margin. Continuity with a canonical purification and compactness preserve it under sufficiently small changes of the Bell weights.
+
+The postselection theorem of Christandl, K\"onig and Renner \citep{3}, Theorem 1, gives a general finite-dimensional reduction for protocols with the required permutation symmetry. Its polynomial loss requires quantitative control. These reductions are context for the source model. Theorem~\ref{main} assumes the product marginal at the outset. Neither parameter estimation nor the reduction from general inputs is part of the formal claim.
+
+\section{An alternative half-disk estimate}
+
+One formal proof of the rate theorem uses the following maximum modulus
+argument for the divergence in~(5). Fix a binary measurement. As in the
+main estimate, choose $s$ so that $\bra0M_s\ket0\ge1/2$ and take
+$M=M_s$. Write
+\[
+ q_s(x)=\bra{\psi_{s x}}M_s\ket{\psi_{s x}},\qquad
+ D_s=\int_0^L w(x)q_s(x)\dd x .
+\]
+In this argument set $h=1/16$ and average the same vacuum amplitude
+$F$ over a horizontal segment, putting $H(z)=\int_0^h F(z+t)\dd t$.
+Uniform continuity on compact sets gives continuity up to the real
+axis. Differentiation under the integral gives holomorphy in the open
+upper half-plane. The growth bound gives $|H(z)|\le e^{|z|/8}$ since
+$h e^{h/8}<1$. For $0\le t\le h$ the nonvacuum part satisfies
+\[
+ |F(ih+t)-F(0)|^2\le e^{|ih+t|/4}-1\le e^{1/32}-1<1/16 .
+\]
+Consequently $\Re H(ih)\ge h/4=1/64$.
+
+\paragraph{Control on the positive ray.}
+Put $\kappa=(\lambda-1)/8$, $\sigma=\kappa/(2\pi)$,
+$a_0=1/8+\sigma\pi$, $b_0=a_0+\sigma\pi$ and
+$K_0=1+1/(2\kappa)$. Then $b_0+\kappa=(2\lambda-1)/8$.
+For $0\le t\le u$,
+\[
+ |F(u)|e^{b_0 t}\le 1+|F(u)|^2e^{2b_0u}
+ \le 1+K_0\rho(u),\qquad
+ \rho(u)=\frac{|F(u)|^2 e^{(2\lambda-1)u/4}}{1+u},
+\]
+since $1+u\le K_0 e^{2\kappa u}$. By Cauchy--Schwarz and
+$2x\le1+x^2$ we have $2x\rho(x^2)\le w(x)q_s(x)$ for $x\ge0$.
+Given $T>1$, take $L=T+1$. For $t\in[0,T]$ integration over
+$[t,t+h]\subset[0,L^2]$ gives
+\[
+ |H(t)|e^{b_0 t}\le h+K_0\int_0^{L^2}\rho(u)\dd u
+ \le B_0,\qquad B_0=1+K_0D_s .
+\]
+
+\paragraph{Control on the arc.}
+On the upper half disk of radius $T$ define
+\[
+ W(z)=a_0 z+i\sigma z\big(\log(1-iz)-\log T\big),\qquad
+ A(z)=(T^2-z^2)\exp\!\left(i C_0 T^2\frac{z}{T^2-z^2}\right)
+\]
+with $C_0=2(1/8+b_0)$. The principal logarithm is analytic here
+because $\Re(1-iz)\ge1$. The imaginary part of $z/(T^2-z^2)$ equals
+$(\Im z)(T^2+|z|^2)/|T^2-z^2|^2$, so $|A(z)|\le |T^2-z^2|$ and $A$
+extends continuously by zero at the two corners. On the diameter
+$\Re W(t)\le a_0t+\sigma\pi|t|$. Thus $|H e^W|\le B_0$ there, using
+$|H(t)|\le e^{-t/8}$ on the negative ray. On the open arc
+$\Re W(z)\le b_0 T$ since $|1-iz|\ge T$, and
+$\Im(z/(T^2-z^2))=1/(2\Im z)\ge1/(2T)$.
+The choice of $C_0$ therefore gives $|H e^W A|\le2T^2 B_0$ on the entire
+boundary. At $ih$ we have $|A(ih)|\ge T^2e^{-C_0h}$ and
+$\Re W(ih)=\sigma h\log(T/(1+h))$.
+The maximum modulus principle yields
+\[
+ \frac1{64}\exp\!\left(\sigma h\log\frac{T}{1+h}-C_0h\right)
+ \le 2(1+K_0 D_s).
+\]
+The left side tends to infinity independently of the measurement.
+In particular, $L$ can be fixed before the choice of the two effects.
+
+\section{Correspondence with Lean}
+
+All names below are relative to the namespace \lean{BB84} unless otherwise indicated. The formalization proves Theorem~\ref{main} uniformly over the allowed i.i.d.\ laws. Its two analytic proofs share the same finite transfer and coding arguments.
+
+\paragraph{The half disk.}
+In the harmonic-measure proof, take $L\ge1$ and let $T=L^2$. Put $d=(T+ih)/(T-ih)$ and
+\[
+ P=d\sqrt{1-\overline{d^2}z},\qquad Q=\sqrt{1-d^2z},\qquad
+ \phi(z)=T\frac{P-Q}{P+Q}.
+\]
+The map in \lean{Harmonic.disk\_map} takes the center of the unit disk to $ih$. At angles $\pm\theta(t)$ it takes values $\mp t$, where
+\[
+ \theta(t)=\pi-2\arctan\!\left(\frac{(T^2/h-h)t}{t^2+T^2}\right),
+ \quad \theta'(t)=-2\pi K(t),\quad \theta(T)=4\arctan(h/T).
+\]
+The proof of \lean{Diameter.split\_mean} integrates on both halves of the diameter and bounds the remaining arc. For $B_0=(2\lambda-1)T/8$ use
+$\log\max\{1,e^{B_0}|F\circ\phi|\}-B_0$ on the circle. This continuous cutoff dominates the untruncated logarithm. The submean inequality follows by Jensen on interior circles and passage to the limit, in \lean{PositiveWindow.closedMean} outside the main namespace. On the positive diameter the cutoff is at most
+$\frac12\log(1+g(t)^2)-(2\lambda-1)t/8$ because $t\le T$. The tangent inequality for the logarithm gives \lean{Diameter.jensen}. These steps give \lean{Diameter.disk\_mean}. Equations (4) and (5) are \lean{Diameter.moment} with \lean{Diameter.moment\_lb}, and \lean{Diameter.effect\_floor}, respectively. The bound holds uniformly in the effect.
+
+\paragraph{The two finite lists.}
+The first proof uses \lean{Harmonic.weighted\_half\_disk} and \lean{SignGap.quantum} for the maximum modulus estimate of Section 8. The second uses \lean{Diameter.quantum\_floor} and \lean{Diameter.uniform\_quantum}. The two discretizations appear in \lean{SignGap.finite} and \lean{Diameter.finite}, respectively. The direct exponential moment calculation is \lean{Sampler.mgf\_limit}. This yields \lean{Sampler.eventually\_cost}. Both paths use the one-sided grid in Section 4.
+
+\paragraph{The return to measured words.}
+The signed trace identity \lean{SpinID.powers} and the optimal tests \lean{Coding.spinTests} give the finite decision costs. The shell identity uses \lean{Coding.spinTransition} and \lean{SpinID.gram}. The limit in Section 6 is \lean{Gram.coherent\_limit}, along central sequences. The coherent vectors live in complex square-summable sequence space. The transfer uses \lean{Gram.fock\_test\_bridge} and \lean{Gram.real\_test\_bridge}. The typical-sector bounds are \lean{Coding.typicalLimit}, \lean{Gram.aggregate} and \lean{SpinID.below}. The resulting strict inequality is \lean{finite\_gap}. In the second proof \lean{Diameter.weighted\_gap} gives
+$-\log P_{\rm g}-B>1/(4Z_+)$ for the selected, unnormalized one-sign total $Z_+$.
+
+\paragraph{Coding and conclusions.}
+The protocol, the two states and the success criterion are defined in \lean{OpCodeForward}, \lean{OpLiteral} and \lean{ForwardCode}. The Bell weights are $(1-q-r+t,r-t,q-t,t)$ in the order $00,01,10,11$. The condition \lean{WPhase.source} fixes the reduced density matrix. The witness \lean{Coding.canonical\_source} shows existence for every admissible table. The formal proof uses the fixed key and bin map of Section 7. The receiver, privacy and selection steps include \lean{Coding.Receiver.receiver}, \lean{Coding.entropyHash}, \lean{Coding.phaseReduce} and \lean{Coding.commonSelection}. The operational limit in \lean{Coding.Achievable} follows through \lean{Coding.codeFromGuess}. For a fixed sampler, \lean{Coding.exactRate} gives every strict positive target in (2).
+
+The endpoints \lean{positive\_rate} and \lean{symmetric} use the maximum modulus proof. The counterparts \lean{Diameter.positive\_rate} and \lean{Diameter.symmetric} use the explicit harmonic measure and give the achievable rate
+\[
+ R=\frac{1}{8m Z_+\log 2}.
+\]
+Here the masses and $m$ are existential. Rescaling those masses arbitrarily would destroy the quantitative margin used to obtain this expression. Both proofs increase the design bounds slightly within the strict region, including when one requested bound is zero.
+
+The proofs reuse finite matrix, symmetric power and protocol libraries from the earlier construction \citep{13}. No numerical estimate at the earlier point is an input to Theorem~\ref{main}. The verification uses classical choice. The external upper bound and the connection to the regularized entropy formula are outside the formal theorem. Sampling, effective search and concrete block lengths lie outside its scope. The accompanying exact arithmetic checks concern finite identities and scale comparisons.
+
+\section*{References}
+\begingroup\small
+\referenceitem{1}C. H. Bennett and G. Brassard. \href{https://arxiv.org/abs/2003.06557}{Quantum cryptography: Public key distribution and coin tossing}. IEEE International Conference on Computers, Systems and Signal Processing, Bangalore, pp. 175–179 (1984). \href{https://doi.org/10.1016/j.tcs.2014.05.025}{Anniversary reprint} (2014).
+
+\referenceitem{2}R. Renner, N. Gisin and B. Kraus. \href{https://doi.org/10.1103/PhysRevA.72.012332}{Information-theoretic security proof for quantum-key-distribution protocols}. \emph{Physical Review A} \textbf{72}, 012332 (2005). See \href{https://arxiv.org/pdf/quant-ph/0502064\#page=3}{§II A} for symmetrization.
+
+\referenceitem{3}M. Christandl, R. König and R. Renner. \href{https://doi.org/10.1103/PhysRevLett.102.020504}{Postselection Technique for Quantum Channels with Applications to Quantum Cryptography}. \emph{Physical Review Letters} \textbf{102}, 020504 (2009). See \href{https://arxiv.org/pdf/0809.3019\#page=2}{Theorem 1}.
+
+\referenceitem{4}I. Devetak and A. Winter. \href{https://doi.org/10.1098/rspa.2004.1372}{Distillation of secret key and entanglement from quantum states}. \emph{Proceedings of the Royal Society A} \textbf{461}, 207–235 (2005). See \href{https://arxiv.org/pdf/quant-ph/0306078\#page=2}{Theorem 1} and \href{https://arxiv.org/pdf/quant-ph/0306078\#page=5}{Theorem 6}.
+
+\referenceitem{5}T. Moroder, M. Curty and N. Lütkenhaus. \href{https://doi.org/10.1103/PhysRevA.74.052301}{One-way quantum key distribution: Simple upper bound on the secret key rate}. \emph{Physical Review A} \textbf{74}, 052301 (2006).
+
+\referenceitem{6}G. Smith and J. A. Smolin. \href{https://doi.org/10.1109/ITW.2008.4578688}{Additive Extensions of a Quantum Channel}. IEEE Information Theory Workshop, pp. 368–372 (2008). See \href{https://arxiv.org/pdf/0712.2471\#page=5}{Lemma 10, Eq. (44)} of the preprint.
+
+\referenceitem{7}G. Smith, J. M. Renes and J. A. Smolin. \href{https://arxiv.org/pdf/quant-ph/0607018v2\#page=3}{Structured Codes Improve the Bennett-Brassard-84 Quantum Key Rate}. \emph{Physical Review Letters} \textbf{100}, 170502 (2008).
+
+\referenceitem{8}O. Kern and J. M. Renes. \href{https://arxiv.org/pdf/0712.1494v2\#page=8}{Improved one-way rates for BB84 and 6-state protocols}. \emph{Quantum Information \& Computation} \textbf{8}, 756–772 (2008). See §2.1.1 and Fig. 3.
+
+\referenceitem{9}A. Tikku, M. Berta and J. M. Renes. \href{https://arxiv.org/pdf/2002.06580v2\#page=7}{Non-additivity in classical-quantum wiretap channels}. \emph{IEEE Journal on Selected Areas in Information Theory} \textbf{1}, 526–535 (2020). See Eq. (27) and Fig. 4.
+
+\referenceitem{10}M. Hayashi and F. Salek. \href{https://arxiv.org/html/2610.03580v1\#S4}{From Symmetry to Secrecy: Covariant Classical–Quantum Wiretap Channels}. arXiv:2610.03580v1 (2026). See Corollary IV.2, Eq. (19), and \href{https://arxiv.org/html/2610.03580v1\#S8}{Theorem VIII.1}.
+
+\referenceitem{11}F. Salek and M. Hayashi. \href{https://arxiv.org/pdf/2610.18785\#page=15}{Relative-Entropy Geometry and Convergence in Nonconvex Wiretap Optimization}. arXiv:2610.18785v1 (2026).
+
+\referenceitem{12}D. Titov. \href{https://github.com/DTitovAI/physics-commons-research/blob/1b6ca2bf8e7dacfbef4d582bc74be350a97ad83b/pc-250-correlated-noise/proof.md}{A one-way BB84 lower bound from correlated trusted preprocessing}. Physics Commons PC-250, \href{https://github.com/OpenRSI-Foundation/physics-commons/issues/231}{submission \#231}, 5 December 2026. See \href{https://github.com/DTitovAI/physics-commons-research/blob/1b6ca2bf8e7dacfbef4d582bc74be350a97ad83b/pc-250-correlated-noise/proof.md\#L95-L103}{lines 95–103} for unequal errors.
+
+\referenceitem{13}A. R. Motavalli. \href{https://github.com/alirezmota-zo/bb84-one-way-key-distillation/blob/7ce4fbefbf71b475ebb319636218d502b96bbd87/Paper.pdf}{One-way key distillation at 13.4\% error}. \href{https://github.com/alirezmota-zo/bb84-one-way-key-distillation/releases/tag/v1}{Release v1}, 27 December 2026. See \href{https://github.com/alirezmota-zo/bb84-one-way-key-distillation/blob/7ce4fbefbf71b475ebb319636218d502b96bbd87/Paper.tex\#L129-L145}{Theorem 1}.
+
+\referenceitem{14}Y. Yu. \href{https://doi.org/10.5281/zenodo.25136214}{The qubit depolarizing channel has positive quantum capacity whenever its Bloch contraction exceeds $1/\sqrt{2}$}. Zenodo (2026). See §2, Lemma 1, and §4, Corollary 1.
+
+\referenceitem{15}D. Goel. \href{https://doi.org/10.5281/zenodo.25551199}{Every Strict CHSH Violation Certifies Linear-Rate One-Way Distillation for Memoryless Devices}. Zenodo, v4 (2026). See Lemma 4.1 and §4.1.
+
+\referenceitem{16}BrightBurrow Labs. \href{https://doi.org/10.5281/zenodo.25514054}{Explicit Dimension-Free Rates for CHSH One-Way Distillation and a Quantitative Universal Quadratic Capacity Criterion}. Zenodo, v1.0.0 (2026). See §2.4.
+
+\referenceitem{17}Z. Shi, X. Ling, Q. Gu, Z. Du and X. Ma. \href{https://arxiv.org/abs/2612.15380}{Tight error tolerance thresholds for quantum key distribution}. arXiv:2612.15380v1 (2026).
+
+\referenceitem{18}R. König, R. Renner and C. Schaffner. \href{https://arxiv.org/abs/0807.1338}{The operational meaning of min- and max-entropy}. \emph{IEEE Transactions on Information Theory} \textbf{55}, 4337–4347 (2009). See \href{https://arxiv.org/pdf/0807.1338v2\#page=8}{Theorem 1}.
+
+\referenceitem{19}R. Renner and R. König. \href{https://arxiv.org/abs/quant-ph/0403133}{Universally composable privacy amplification against quantum adversaries}. \emph{Theory of Cryptography Conference}, LNCS \textbf{3378}, 407–425 (2005). See \href{https://arxiv.org/pdf/quant-ph/0403133\#page=9}{Lemmas 4.4–4.7}.
+
+\referenceitem{20}T. Tsurumaru and M. Hayashi. \href{https://arxiv.org/pdf/1101.0064\#page=3}{Dual universality of hash functions and its applications to quantum cryptography}. \emph{IEEE Transactions on Information Theory} \textbf{59}, 4700–4717 (2013). See §II, Examples 1–2.
+
+\referenceitem{21}Left to Solve. \href{https://lefttosolve.com/physics/p/bb84-one-way-error-threshold}{Error threshold of BB84 quantum key distribution with one-way post-processing}. Problem statement, accessed 29 December 2026.
+
+
+\referenceitem{22}G. Mergen. \href{https://github.com/stjordanis/agentic-information-theory/blob/23e2314f74265de8119663e74a32cca338ced20e/paper/qubit-private-quantum-gap/main.tex\#L385-L426}{Universal Privacy--Coherence Ceilings and Shared-Bias Private Thresholds for Qubit Channels}. Archived draft, 12 December 2026. See Theorems 3--4 and the \href{https://github.com/stjordanis/agentic-information-theory/blob/23e2314f74265de8119663e74a32cca338ced20e/paper/qubit-private-quantum-gap/main.tex\#L537-L540}{public mask construction}.
+
+\referenceitem{23}R. Renner. \href{https://arxiv.org/abs/quant-ph/0512258}{Security of Quantum Key Distribution}. ETH Zurich doctoral dissertation (2005). See \href{https://arxiv.org/pdf/quant-ph/0512258v2\#page=106}{Corollary 6.5.2}, Eq.~(6.1), Fig.~6.4 and Table~6.1.
+\endgroup
+
+\end{document}
