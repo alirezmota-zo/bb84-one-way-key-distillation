@@ -1,0 +1,895 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{lmodern,amsmath,amssymb,amsthm}
+\DeclareMathSizes{10.95}{10.95}{8}{6}
+\DeclareMathSizes{10}{10}{8}{6}
+\DeclareMathSizes{9}{10}{8}{6}
+\DeclareMathSizes{12}{10.95}{8}{6}
+\DeclareFontFamily{OML}{lmm}{\skewchar\font127}
+\DeclareFontShape{OML}{lmm}{m}{it}{<->lmmi10}{}
+\DeclareFontShape{TU}{lmtt}{m}{n}{<->"[lmmono10-regular]:"}{}
+\usepackage[hypertexnames=false,hidelinks,pdfauthor={Ali Reza Motavalli},
+pdftitle={The optimal one-way key rate of ideal BB84 at low error},pdfsubject={All-length optimization for measured Bell-diagonal sources}]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\newcommand{\lean}[1]{{\small\texttt{#1}}}
+\newcommand{\referenceitem}[1]{\par\addvspace{4pt}\noindent
+\hangindent=2em\hangafter=1\hypertarget{ref#1}{}\makebox[2em][l]{[#1]}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\bra}[1]{\langle #1\rvert}
+\newcommand{\E}{\mathbb E}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\ph}{\varphi}
+\newcommand{\pr}{\mathop{\rm Pr}}
+\newcommand{\err}{p_{\rm err}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\tz}{\tfrac12}
+\newcommand{\bi}{\binom}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\qstar}{q_{\ast}}
+
+
+\newtheorem{theorem}{Theorem}
+\newcommand{\citep}[1]{\hyperlink{ref#1}{[#1]}}
+\title{The optimal one-way key rate of ideal BB84\\at low error}
+\author{Ali Reza Motavalli\thanks{Independent researcher. Email \href{mailto:armotresearch@gmail.com}{\texttt{armotresearch@gmail.com}}.}\\[14pt]\small\itshape For Zohre\\[8pt]}
+\date{29 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For ideal BB84 with equal bit and phase error probabilities $q$, we evaluate the optimal asymptotic one-way key rate for $0\le q\le 0.08025649$. The source consists of measured i.i.d.\ Bell-diagonal pairs. A single protocol at fixed $q$ must work for every compatible joint law and purification. Alice may use arbitrary randomized classical block preprocessing, including a public auxiliary. Independent private flips attain the optimum in this interval.
+
+The proof evaluates the two extrema of a difference of output entropies at every block length. The minimum is additive throughout $[0,1/2]$. For the maximum we compare a matrix power and a classical geometric mean through the same binary channel at order $27/17$. Pinching into Hamming-weight sectors and repeating the input law give the entropy inequality for every prior. Lean verifies the measured-source optimization, including the regularized limit. We use the established one-way source coding theorem for its operational interpretation.
+\end{abstract}
+
+\noindent\textbf{Use of AI.} The author selected the problem, critically examined the intermediate arguments and directed the proof strategy and the search for symmetries. OpenAI ChatGPT (Astra) developed the mathematical arguments, carried out the computations and checks, wrote the Lean formalizations and drafted the manuscript.
+
+\section*{Introduction}
+
+A sifted bit in the ideal BB84 protocol \citep{1} gives Alice a choice before public reconciliation. She may keep it, flip it privately with a chosen probability, or randomize it jointly with many other bits. Correlated preprocessing can improve the rate at some error probabilities. When, then, is the elementary independent flip already optimal?
+
+Use natural logarithms for entropy and divide the final rate by $\ln 2$ to obtain bits. Write $h(u)=-u\ln u-(1-u)\ln(1-u)$, with $0\ln0=0$. Put $c=1-2q$ and $s=\sqrt{1-c^2}$. The single-bit objective is
+\begin{align}
+ f_q(w)&=h\!\left(\frac{1+cw}{2}\right)
+  - h\!\left(\frac{1+\sqrt{c^2+s^2w^2}}2\right), \label{eq-f}\\
+ m(q)&=\min_{0\le w\le 1} f_q(w),\qquad
+ r_1(q)=\frac{\ln 2-h(q)-m(q)}{\ln 2} . \label{eq-r}
+\end{align}
+Here $w$ is the bias retained after a private flip with probability $(1-w)/2$. The minimum exists by continuity. The problem is to bound the gain from every other classical map, including maps that condition the output on a public label.
+
+\section{The measured source and the rate}
+
+Fix $q\in[0,1/2]$. For bit and phase labels $b,j$ put
+\[
+ \ket{\Phi_{bj}}=2^{-1/2}\sum_{x=0}^1(-1)^{xj}\ket{x,x\oplus b},
+ \qquad
+ (\omega_{00},\omega_{10},\omega_{01},\omega_{11})
+ =(1-2q+t,q-t,q-t,t).
+\]
+The reduced state of $N$ pairs is the $N$th tensor power of the mixture of these four Bell states, with one unknown $t\in[0,q]$. The purifying register $E$ may be global and finite dimensional. Alice and Bob measure in the key basis. Their data are the resulting strings $X^N,Y^N$.
+
+The protocol is chosen for $q$ before $t$ and the purification. Alice uses private randomness and arbitrary finite stochastic maps. Public communication is authenticated, classical and forward. Bob uses his string, the transcript $M$ and private coins. Public randomness, reconciliation and hashing data belong to $M$. There is no shared key for preprocessing. For a fixed output length $\ell_N$ require
+\begin{equation}\label{eq-sec}
+ \sup_{t,\,\mathrm{purification}}\tfrac12
+ \left\|\rho_{K_AK_BME}-
+ 2^{-\ell_N}\sum_k\ket{kk}\!\bra{kk}\otimes\rho_{ME}\right\|_1\longrightarrow0 .
+\end{equation}
+The comparison keeps the actual transcript and side marginal. There is no selective acceptance. Let $R(q)$ be the supremum of $\liminf_N\ell_N/N$. This is a gross yield per sifted raw bit with ideal authentication. A sublinear charge for authentication leaves the asymptotic yield unchanged. Sifting, parameter estimation and devices are outside this source model.
+
+For a block of $n$ bits let $T$ be a public label and $U$ a private label. Write
+\begin{equation}\label{eq-D}
+ D_n(q)=\sup_{P_{T,U\mid X^n}}\inf_{t,\,\mathrm{purification}}
+ \big[H(U\mid TE)-H(U\mid TY^n)\big]
+\end{equation}
+in nats, using the von Neumann conditional entropy for quantum side information. Both alphabets are finite with unrestricted sizes. A chain $T\leftarrow U'\leftarrow X^n$ suffices since one may take $U'=(T,U)$.
+
+\begin{theorem}[Low-error rate]\label{main}
+Let $q_0=8025649/10^8$. For $0\le q\le q_0$ and every $n\ge1$,
+\[
+ D_n(q)=n(\ln 2)r_1(q),\qquad
+ R(q)=\sup_{n\ge1}\frac{D_n(q)}{n\ln 2}
+ =\lim_{n\to\infty}\frac{D_n(q)}{n\ln 2}=r_1(q).
+\]
+The finite optimum is attained with constant $T$ and independent flips of probability $(1-w)/2$, for any minimizer $w$ in \eqref{eq-r}. With $T$ restricted to be constant the same finite optimum holds throughout $[0,1/2]$.
+\end{theorem}
+
+The restriction on $T$ concerns preprocessing alone. Reconciliation and privacy amplification still use public messages. The rational value $q_0$ is a sufficient endpoint. The extent of the equality for unrestricted preprocessing beyond it and the full optimal rate curve remain open.
+
+\subsection*{A common source for all maps}
+
+Write $B(y\mid x)$ for the binary symmetric channel with crossover $q$. Define
+\[
+ \phi_x=(\sqrt{1-q},(-1)^x\sqrt q)^{\mathsf T},\qquad
+ Q_x=\phi_x\phi_x^{\mathsf T}.
+\]
+For a word $x$, use $Q_x$ for the tensor product of its letters and $B_n=B^{\otimes n}$. Let $B_nP$ denote the classical output law and $Q_nP=\sum_x P_x Q_x$. The one-bit reference in this notation is the familiar independent bit and phase error source \citep{6}, \citep{13}.
+
+The raw bit $X$ is uniform and $Y$ has conditional law $B$. In the canonical purification the side marginal given $X=x$ is block diagonal in $b$, with the unnormalized vector
+$\sum_j(-1)^{xj}\sqrt{\omega_{bj}}\ket{b,j}$ in block $b$. Indeed, Bob's two outcomes separate these blocks. From $\phi_x$ apply the isometry
+\[
+ \ket{j}\longmapsto
+ \sum_b\sqrt{\omega_{bj}/\omega_{\cdot j}}\,\ket{b,j},
+ \qquad \omega_{\cdot j}=\sum_b\omega_{bj},
+\]
+on occupied labels, then dephase $b$. A missing label at $q=0$ has no effect. At $t=q^2$ the flag is independent and the remaining state is exactly $Q_x$. Tensoring the construction gives the same comparison for each word. The side vectors in any purification have the same Gram matrix on the measured outcomes, hence agree up to an isometry on their span. This holds also for a purification of the whole block.
+
+Processing the side register cannot decrease $H(U\mid TE)$. Bob's output law is fixed. Thus the infimum in \eqref{eq-D} is attained at $t=q^2$ for every map. We use only the two marginals, allowing correlations between Bob's and the side outputs.
+
+\subsection*{Operational meaning of the entropy expression}
+
+Apply the forward source theorem of Devetak and Winter \citep{2}, Theorems 1 and 6, to the reference and to each fixed block. Its direct part gives every strictly smaller rate by repeating the block and discarding any incomplete last block. The average secrecy and uniformity criteria give vanishing distance of Alice's key, transcript and side register from the corresponding uniform product. For a fixed code the channel above takes this marginal to the one for any allowed law. Trace distance contracts and the probability of unequal keys is independent of the coupling. Replacing Bob's key by Alice's costs at most that probability in half trace norm. This proves \eqref{eq-sec} uniformly with the same protocol sequence. The regular compound-source formulation in Boche and Janßen \citep{3}, Theorem 8, also applies because the sender marginal is constant and the same member realizes both adverse extrema.
+
+For the upper estimate, use just the included reference. At distance $\epsilon<1/2$, Winter's continuity bound \citep{4}, Lemma 2, and Fano's inequality give, in nats,
+\begin{align*}
+ H(K_A\mid ME)&\ge(1-2\epsilon)\ell_N\ln2
+ -(1+\epsilon)h\big(\epsilon/(1+\epsilon)\big),\\
+ H(K_A\mid MY^N)&\le h(\epsilon)+\epsilon\ell_N\ln2.
+\end{align*}
+Bob's private coins are independent given his data. The pair $(M,K_A)$ is an allowed stochastic map of the raw block, so its difference is at most $D_N(q)$. Division by $N$ and passage to the limit establish the supremum formula, without a prior bound on the transcript size. This operational step uses published results. The formal proof below evaluates \eqref{eq-D} and its regularization.
+
+\subsection*{Two extrema control all public labels}
+
+For any word law $P$ put
+\[
+ F_n(P)=H(B_nP)-S(Q_nP),\qquad
+ S(A)=-\Tr A\ln A .
+\]
+Here $H$ denotes Shannon entropy. The matrix convention for $S$ also applies to subnormalized positive matrices. A classical register with such diagonal blocks has entropy equal to the sum of their entropies. If $u_n$ is uniform then $B_nu_n=u_n$ and
+$Q_nu_n=\operatorname{diag}(1-q,q)^{\otimes n}$, so $F_n(u_n)=n(\ln2-h(q))$.
+
+Condition on any public value of positive probability. Write $w_i$ for the private label probabilities and $P_i$ for the posterior word laws. The conditional contribution to the score in \eqref{eq-D} is
+\begin{equation}\label{eq-gap}
+ F_n\!\left(\sum_iw_iP_i\right)-\sum_iw_i F_n(P_i).
+\end{equation}
+The overall score averages these gaps. Conversely, draw $i$ with law $w$ and a word $Z$ with law $P_i$ independently of $X^n$. Send $T=X^n\oplus Z$ and use $U=i$. Each mask is uniform and independent of $(i,Z)$. Given it, the posteriors are translates of $P_i$. Translation permutes Bob's outputs and conjugates the side states by diagonal signs, preserving both entropies. This realizes \eqref{eq-gap}. In particular $D_n$ is the supremum of $F_n$ minus its lower convex envelope, taken pointwise at the same mean.
+
+We will prove
+\begin{align}
+ \min_P F_n(P)&=n\,m(q) &&(0\le q\le1/2),\label{eq-min}\\
+ \max_P F_n(P)&=F_n(u_n) &&(0\le q\le q_0).\label{eq-max}
+\end{align}
+Every gap is bounded by the range. For a one-bit law of bias $w$, Bob's bias is $cw$ and the side eigenvalues are $(1\pm\sqrt{c^2+s^2w^2})/2$. This yields \eqref{eq-f}. For $n$ uses the product law at the minimizing bias therefore has value $nm(q)$. Take all its translates with equal weights. Their mean is uniform. Equivalently, Alice forms $U=X^n\oplus Z$ with this product noise $Z$ and uses a constant $T$. Thus \eqref{eq-min} and \eqref{eq-max} imply Theorem~\ref{main}. When $T$ is constant the mean is always $u_n$, so \eqref{eq-min} alone suffices.
+
+\subsection*{Relation to earlier work}
+
+Noisy preprocessing and its use in BB84 appear in Renner, Gisin and Kraus \citep{5}. Smith, Renes and Smolin \citep{6} and Kern and Renes \citep{13} used correlated processing. Tikku, Berta and Renes \citep{7} studied the matched binary symmetric and pure-state channels, including the one-use transition. The convexification and translate argument above follow the covariant method of Hayashi and Salek \citep{8}, Lemma III.1, Theorem IV.1 and Corollary IV.2. Their Theorem VIII.1 gives a two-use separation at $q=621/5000$. Salek and Hayashi \citep{15} study the associated optimization geometry. The author's earlier fixed-error example \citep{16} and positivity theorem \citep{14} concern existence of positive rates. Neither is needed here.
+
+The minimum comparison is already implicit in Zixuan He's testing identities and inequality \citep{9}. In his notation set $B=X,E=Y$ and take the absolute value of the signed testing label. Averaging (T2) over signs gives the scalar representation of the symmetric entropy change. In (T5) take $A=\operatorname{diag}(1-q,q)$ and $D=y\sqrt{q(1-q)}\left(\begin{smallmatrix}0&1\\1&0\end{smallmatrix}\right)$. The two signs are unitarily equivalent. These substitutions give the conditional bound used below. His (K14) also treats strictness. We include a differential proof to make the entire comparison available in Lean.
+
+For the maximum, Bhalerao et al.\ \citep{10}, Appendix A, (A1)--(A2), imply \eqref{eq-max} when $2q-q^2\le0.0444$. For independent bit and phase flips the coherent information on a diagonal input is $F_n(P)-nh(q)$, since the complementary state has the independent bit-error flag. Their Lemmas 6 and 7 also use tensorized comparisons to control entropy. The local curvature result of Das \citep{12}, (S94)--(S98), reaches the boundary $s=c^2$. A local test leaves open the effects of priors far from uniform.
+
+Lyu and He \citep{11}, Theorem V.1 and Lemma V.3, use the same overlap $a^{1-1/p}b^{1/p}+a^{1/p}b^{1-1/p}$ for $a=1-q$, $b=q$. Their analysis reaches about $8.5394\%$ for CSS and stabilizer codes. In particular their subspace argument uses a common intersection dimension. Our comparison must hold for every classical law on words. We use a divided difference of powers and a separate geometric-mean estimate at the same order to obtain that global bound.
+
+\section{The minimum with a quantum conditioning system}
+
+The comparison we need follows from Zixuan He's results
+\citep{9}, Sections~2.1--2.2, (T2) and (T5). We give the argument
+used in the formal proof. It treats real symmetric matrices of any
+finite size, with no commutativity assumption on the two input blocks.
+
+Let $X>0$ and $-X\le Y\le X$. Write $r(u)=\sqrt{1-u^2}$ and set
+\[
+ M(u,v)=
+ \begin{pmatrix}
+  (1+u)X&vY\\ vY&(1-u)X
+ \end{pmatrix},\qquad
+ H(u,v)=-S(M(u,v)).
+\]
+We use $u,v\ge0$ with $u^2+v^2<1$. For $|z|<1$, the orthogonal
+sum and difference of the two coordinates transform $M(0,z)$ into
+$(X+zY)\oplus(X-zY)>0$. Scaling the coordinates by $\sqrt{1+u}$
+and $\sqrt{1-u}$ takes $M(0,z)$ to $M(u,r(u)z)$ by congruence.
+Thus $M$ is positive definite throughout this region.
+
+For $0<q\le1/2$, $c=1-2q$, $s=r(c)$ and $0\le y<1$, we prove
+\begin{equation}\label{eq-min-interior}
+ H(c,sy)-H(0,cy)\ \ge\ 2(\Tr X)\,m(q).
+\end{equation}
+Write $H_w$ for the scalar case $X=1$, $Y=w$, $|w|\le1$.
+The eigenvalues of the scalar matrix are $1\pm\sqrt{u^2+v^2w^2}$,
+so $H_w(c,sy)-H_w(0,cy)=2f_q(y|w|)$. We will approximate $H(0,z)$
+by a weighted sum of these scalar functions and a constant. The
+essential point is that the lower estimate propagates from $u=0$
+to $u=c$ with the same weights.
+
+\subsection*{Two derivatives of the entropy}
+
+For $A>0$ put $R_t=((1-t)A+tI)^{-1}$ and define
+\[
+ \mathcal B_A(D,E)=\int_0^1 \Tr(DR_t E R_t)\dd t.
+\]
+Diagonalizing $A$ gives $\ln A=\int_0^1(A-I)R_t\dd t$.
+Differentiation in direction $E$ gives $R_t E R_t$ for the derivative
+of the integrand, since $I-(1-t)(A-I)R_t=R_t$. On a sufficiently
+small closed neighborhood of $A$ the inverses are uniformly bounded
+for $0\le t\le1$, justifying this differentiation. In particular
+$\mathcal B_A(D,A)=\Tr D$, by integrating the derivative of $tR_t$.
+Consequently along differentiable matrix paths
+\[
+ \frac{\mathrm d}{\mathrm du}\Tr(D\ln A)
+ =\Tr(D'\ln A)+\mathcal B_A(D,A'),\qquad
+ \frac{\mathrm d}{\mathrm du}[-S(A)]=\Tr(A'(\ln A+I)).
+\]
+
+Set $X_0=X\oplus X$, $Z=I\oplus(-I)$ and
+\[
+ D=\tfrac12(ZM+MZ)=ZX_0+uX_0,\qquad
+ V(u,v)=\Tr((D+uM)\ln M).
+\]
+We have $V(0,0)=0$ by cancellation of the two diagonal blocks.
+The following identities use two different paths. On $v=r(u)z$ with
+$z$ fixed, $(1-u^2)M'=D-uM$ and $\Tr M'=0$. Hence
+\begin{equation}\label{eq-min-curve}
+ \frac{\mathrm d}{\mathrm du} H(u,r(u)z)
+ =\frac{V(u,r(u)z)-2uH(u,r(u)z)}{1-u^2}.
+\end{equation}
+On $v=au$ with $a\ge0$ fixed, $uM'=M-X_0$ and $(D+uM)'=2M$.
+Using $\Tr D=2u\Tr X$ and $\Tr M'=0$ gives
+\begin{equation}\label{eq-min-ray}
+ u\left(\frac{\mathrm d}{\mathrm du} V(u,au)-2H(u,au)-2\Tr X\right)
+ =-\mathcal B_M(D,X_0).
+\end{equation}
+
+\subsection*{The sign of the mixed derivative}
+
+We show $\mathcal B_M(D,X_0)\le0$ for $u>0$, with equality when $X=I$.
+Use $R=R_t$ for $A=M$, $0<t<1$. From $(1-t)MR=I-tR$,
+transposition and cyclicity of the trace,
+\[
+\begin{aligned}
+ &(1-t)\{\Tr(ZX_0RMR)-\Tr(DRX_0R)\}\\
+ &\hspace{20mm}=t\{\Tr(ZRX_0R)-\Tr(ZX_0R^2)\}.
+\end{aligned}
+\]
+The integral of $\Tr(ZX_0RMR)$ is $\Tr(ZX_0)=0$. It therefore
+suffices to prove that the braces on the right are nonnegative.
+They vanish identically if $X_0=I$.
+
+Write
+\[
+ R^{-1}=\begin{pmatrix}A&W\\ W&B\end{pmatrix},\qquad
+ R=\begin{pmatrix}P&N\\ N^{\mathsf T}&U\end{pmatrix},\qquad
+ A=\alpha X+tI,\quad B=\beta X+tI,
+\]
+where $\alpha=(1-t)(1+u)>\beta=(1-t)(1-u)$ and $W=(1-t)vY$.
+For symmetric $K$ define
+\[
+ \Delta(K)=\Tr(N^{\mathsf T}KNA)-\Tr(NKN^{\mathsf T}A).
+\]
+The braces equal $2\Tr(X(N^{\mathsf T}N-NN^{\mathsf T}))$.
+Expanding the two products gives
+\[
+ \Delta(B)=t(\alpha-\beta)\Tr(X(N^{\mathsf T}N-NN^{\mathsf T})).
+\]
+To prove $\Delta(B)\ge0$, split $B=L+WA^{-1}W$. Here
+$L=B-WA^{-1}W>0$ by the Schur complement, $U=L^{-1}$ and
+$AN=-WU$ by block inversion. Thus $LN^{\mathsf T}A=-W$.
+Since $W$ is symmetric, expanding the square gives
+\[
+ \Delta(L)
+ =\Tr\!\big((N-N^{\mathsf T})^{\mathsf T} L(N-N^{\mathsf T}) A\big)\ge0.
+\]
+Indeed, both cross terms before subtraction equal
+$-\Tr(WN)=\Tr(NLN^{\mathsf T}A)$. For the second part put
+$T=WN$ and $J=A^{-1/2}TA^{1/2}$. Substituting
+$N^{\mathsf T}A=-UW$ and $WU=-AN$ in the second trace gives
+\[
+ \Delta(WA^{-1}W)
+ =\Tr(T^{\mathsf T}A^{-1}TA)-\Tr(T^2)
+ =\tfrac12\|J-J^{\mathsf T}\|_{\mathrm F}^2\ge0.
+\]
+This proves the sign in \eqref{eq-min-ray}.
+
+\subsection*{Finite scalar approximations on the initial interval}
+
+Fix $0\le y<1$ and $\varepsilon>0$. We claim there are finitely
+many $p_i\ge0$, $|w_i|\le1$, $\sum_i p_i=\Tr X$, such that
+\begin{equation}\label{eq-min-initial}
+ \left|H(0,z)-H(0,0)-\sum_i p_i H_{w_i}(0,z)\right|
+ \le 2\varepsilon\qquad(0\le z\le y).
+\end{equation}
+To see why the mass is exactly $\Tr X$, work on the space of real
+matrices with inner product $\langle J,K\rangle=\Tr(J^{\mathsf T}K)$.
+For symmetric $A$ the operator
+$\mathcal L_t(A)J=(1-t)AJ+tJA$ is self-adjoint and linear in $A$.
+It preserves positivity in the sense that $A\ge0$ implies
+$\mathcal L_t(A)\ge0$ as a quadratic form for $0\le t\le1$.
+For $A>0$ it is positive definite and
+\[
+ \mathcal B_A(Y,Y)=\int_0^1
+  \langle Y,\mathcal L_t(A)^{-1}Y\rangle\dd t .
+\]
+Indeed, in an eigenbasis of $A$, the coefficient of each squared
+entry of $Y$, with corresponding eigenvalues $a,b>0$, agrees by
+\[
+ \int_0^1\frac{\dd t}{((1-t)a+t)((1-t)b+t)}
+   =\int_0^1\frac{\dd x}{(1-x)a+xb},\qquad
+ x=\frac{t}{(1-t)b+t}.
+\]
+
+Put $g(z)=-S(X+zY)$. Then $g''(z)=\mathcal B_{X+zY}(Y,Y)$.
+The last operator integral for $g''$ has continuous integrand on
+$[-y,y]\times[0,1]$, since $X+zY\ge(1-y)X>0$. A uniform partition
+of $[0,1]$ into $n$ intervals therefore gives a left Riemann sum
+with error at most $\varepsilon$ simultaneously for all $|z|\le y$.
+
+At each sample point $t$, write $A=\mathcal L_t(X)$,
+$D=\mathcal L_t(Y)$ and $e=I$ viewed as a vector. We have
+$Ae=X$, $De=Y$ and $-A\le D\le A$. Let $b_j$ be an orthonormal
+eigenbasis of $A^{-1/2}DA^{-1/2}$ with eigenvalues $w_j\in[-1,1]$.
+Factoring $A+zD$ by $A^{1/2}$ gives
+\[
+ \langle De,(A+zD)^{-1}De\rangle
+ =\sum_j \left|\langle b_j,A^{1/2}e\rangle\right|^2
+    \frac{w_j^2}{1+zw_j}.
+\]
+The squared coefficients sum to $\langle e,Ae\rangle=\Tr X$.
+Collect all samples and divide their coefficients by $n$ to obtain
+the claimed masses $p_i$. For $j_w(z)=(1+zw)\ln(1+zw)$ we now have
+\[
+ \left|\left(g-\sum_i p_i j_{w_i}\right)''(z)\right|
+ \le\varepsilon\qquad(|z|\le y).
+\]
+After subtraction of the tangent at zero, two applications of the
+mean value theorem bound the absolute remainder by $\varepsilon$,
+since $y<1$. Add the estimates at $z$ and $-z$. The linear terms
+cancel, $j_w(0)=0$, and the block diagonalization at $u=0$ gives
+$H(0,z)=g(z)+g(-z)$ and $H_w(0,z)=j_w(z)+j_w(-z)$. This proves
+\eqref{eq-min-initial}.
+
+\subsection*{Propagation of the comparison}
+
+Let $V_w$ denote the scalar version of $V$ and put
+\[
+\begin{aligned}
+ k&=2\varepsilon-H(0,0),\\
+ G(u,v)&=H(u,v)-\sum_i p_i H_{w_i}(u,v)+k,\\
+ F(u,v)&=V(u,v)-\sum_i p_i V_{w_i}(u,v)+2uk .
+\end{aligned}
+\]
+Then $G(0,z)\ge0$ on $[0,y]$ and $F(0,0)=0$. The terms involving
+$\Tr X$ in \eqref{eq-min-ray} cancel by the mass identity.
+The scalar mixed derivatives vanish, so \eqref{eq-min-curve}
+and \eqref{eq-min-ray} imply, for $u>0$,
+\[
+ \frac{\mathrm d}{\mathrm du}G(u,r(u)z)
+  =\frac{F(u,r(u)z)-2uG(u,r(u)z)}{1-u^2},
+ \qquad
+ \frac{\mathrm d}{\mathrm du}F(u,au)\ge2G(u,au).
+\]
+
+Suppose $e^{-u}G(u,r(u)z)$ has a negative minimum on
+$[0,c]\times[0,y]$, attained at $(x,z)$. Then $x>0$. Set
+$a=r(x)z/x$ and $b=G(x,ax)<0$. For $0\le t\le x$ we have
+$0\le at/r(t)\le z$, so minimality implies
+$G(t,at)\ge e^{t-x}b\ge b$. Integrating the second inequality gives
+$F(x,ax)\ge 2xb$. The first identity now gives
+\[
+ \left.\frac{\mathrm d}{\mathrm du}
+   \big(e^{-u}G(u,r(u)z)\big)\right|_{u=x}
+ \ge -e^{-x}b>0,
+\]
+contradicting minimality from the left. Thus $G(c,sy)\ge0$.
+By \eqref{eq-min-initial}, $G(0,cy)\le4\varepsilon$. Subtracting,
+\[
+ H(c,sy)-H(0,cy)
+ \ge 2\sum_i p_i f_q(y|w_i|)-4\varepsilon
+ \ge 2(\Tr X)m(q)-4\varepsilon .
+\]
+Letting $\varepsilon$ decrease to zero proves \eqref{eq-min-interior}.
+
+\subsection*{Passing to the physical outputs}
+
+Take real positive semidefinite matrices $R_0,R_1$ of the same size and set $X=R_0+R_1$, $Y=R_0-R_1$. To reach $y=1$, allow singular $X$ and include $q=0$, apply \eqref{eq-min-interior} with
+\[
+ X_\eta=X+\eta I,\quad Y_\eta=Y,\quad
+ y_\eta=1-\eta,\quad q_\eta=(1-\eta)q+\eta/2,\qquad 0<\eta<1.
+\]
+The constraints hold since $X\pm Y\ge0$. Entropy is continuous on finite positive matrices, and $m$ is continuous by minimization over a fixed compact interval. Let $\eta\downarrow0$.
+
+In the resulting inequality $M(c,s)=2\sum_x Q_x\otimes R_x$. The other matrix $M(0,c)$ is orthogonally equivalent to $(X+cY)\oplus(X-cY)$, twice the direct sum of the two receiver blocks. Their total traces agree, so the scale terms in $S(2A)=2S(A)-2(\ln2)\Tr A$ cancel. We have proved
+\begin{equation}\label{eq-memory}
+ \sum_y S\!\left(\sum_x B(y\mid x)R_x\right)
+  -S\!\left(\sum_x Q_x\otimes R_x\right)
+ \ \ge\ (\Tr X)m(q).
+\end{equation}
+
+Start with the all-quantum output on a word of law $P$ and replace the letters one by one with classical outputs. At each step $R_x$ is the subnormalized joint state of all other outputs with the current input bit fixed at $x$. The total trace is one. These states are real and positive even if the bits are arbitrarily correlated. The sum of the $n$ changes in entropy is $F_n(P)$. Thus \eqref{eq-memory} gives the lower bound in \eqref{eq-min}, with equality for the product law described earlier.
+
+\section{A two-letter comparison for the maximum}\label{sec-matrix}
+
+We now turn to \eqref{eq-max}. Fix $q=q_0$. The method compares the two outputs through a third binary channel of contrast $\rho$. We first explain how a scalar inequality controls a matrix inequality, then verify the parameters and pass to all word lengths.
+
+Let $1<p<2$, $0<\rho<1$, $A=(1-q)^{1/p}$ and $D=q^{1/p}$. With $X=R_0+R_1$ and $Y=R_0-R_1$ as above, put
+\[
+ \Omega=\begin{pmatrix} AX&\sqrt{AD}\,Y\\
+                  \sqrt{AD}\,Y&DX\end{pmatrix},\qquad
+ P_p(C)=\Tr C^p .
+\]
+We claim that the scalar estimate \eqref{eq-ratio-target} of Section~\ref{sec-scalar} implies
+\begin{equation}\label{eq-site}
+ 2P_p(\Omega)\le P_p(X+\rho Y)+P_p(X-\rho Y).
+\end{equation}
+Both arguments on the right are positive. Write $x_i$ for the eigenvalues of $X$ and $Y_{ij}$ for the entries of $Y$ in the same basis. All matrices in this comparison are real.
+
+\subsection*{A variational identity}
+
+For $z\ge0$ let $k_t(z)=z^2/(t+z)$, $t>0$. There is a positive measure $\mu$ on $(0,\infty)$ such that
+\[
+ z^p=\int k_t(z)\,\dd\mu(t).
+\]
+Indeed, take the density proportional to $t^{p-2}$ and normalize at $z=1$. The integral converges at both ends, and scaling gives the identity. For $C\ge0$ put $K_t(C)=\Tr k_t(C)$. Completing the square gives
+\begin{equation}\label{eq-var}
+ K_t(C)=\max_R\left\{2\Tr(CR)-\Tr\big(R^{\mathsf T}(C+tI)R\big)\right\}.
+\end{equation}
+The maximizer $R=(C+tI)^{-1}C$ is symmetric.
+
+Consider $C=C_1+C_2$ with $C_i\ge0$. Take orthonormal eigenbases $U,V$ of $C_1,C_2$, with eigenvalues $a_i,b_j$, respectively. Write $W=U^{\mathsf T}V$ and $L=U^{\mathsf T}RV$ for the maximizer. By symmetry of $R$, the two quadratic terms for $C_1,C_2$ can be written $\Tr R^{\mathsf T}C_1R$ and $\Tr RC_2R^{\mathsf T}$. The value in \eqref{eq-var} becomes
+\[
+ \sum_{i,j}\left[2(a_i+b_j)L_{ij}W_{ij}-(a_i+b_j+t)L_{ij}^2\right]
+ \le \sum_{i,j}W_{ij}^2 k_t(a_i+b_j).
+\]
+The inequality maximizes the scalar quadratics independently. Integration and the unit row and column norms of $W$ give
+\begin{equation}\label{eq-upper}
+ P_p(C)-P_p(C_1)-P_p(C_2)
+ \le\sum_{i,j}W_{ij}^2 g(a_i,b_j),\qquad
+ g(a,b)=(a+b)^p-a^p-b^p .
+\end{equation}
+\subsection*{The upper estimate in the basis of $X$}
+
+In that basis form the two column arrays
+\[
+ Z=\sqrt A\binom{\sqrt{R_0}}{\sqrt{R_1}},\qquad
+ V_1=\sqrt D\binom{\sqrt{R_0}}{-\sqrt{R_1}}.
+\]
+Their joint Gram matrix is $\Omega$. Apply \eqref{eq-upper} with $C_1=ZZ^{\mathsf T}$ and $C_2=V_1V_1^{\mathsf T}$. The nonzero eigenvalues of a rectangular Gram product are unchanged on reversing the factors. The columns of $Z$ are pairwise orthogonal with squared lengths $Ax_i$, and those of $V_1$ have squared lengths $Dx_j$. Normalize each nonzero column and complete the two orthonormal families arbitrarily. Additional eigenvectors contribute nothing because $g(a,0)=g(0,b)=0$. As $Z^{\mathsf T}V_1=\sqrt{AD}\,Y$ and $A^p+D^p=1$, we obtain
+\begin{equation}\label{eq-gram}
+ P_p(\Omega)-P_p(X)
+ \le\sum_{i,j:\,x_ix_j>0}\frac{Y_{ij}^2}{x_i x_j}\,g(Ax_i,Dx_j).
+\end{equation}
+This calculation also covers empty support. The formal proof transfers the same weights by matrix multiplication, using $Z(Z^{\mathsf T}Z)=(ZZ^{\mathsf T})Z$ and its counterpart for $V_1$.
+
+\subsection*{A matching lower estimate}
+
+Still in the eigenbasis of $X$, let $H=\rho Y$ and take
+\[
+ R_{ii}=\frac{x_i}{t+x_i},\qquad R_{ij}=0\ (i\ne j),\qquad
+ J_{ij}=\frac{tH_{ij}}{(t+x_i)(t+x_j)}.
+\]
+Then $(X+tI)J=H-HR$. Evaluate \eqref{eq-var} for $X\pm H$ at $R\pm J$ and add. The terms odd in the sign cancel. Subtracting $2K_t(X)$ leaves the lower bound
+\[
+ 2\Tr J^{\mathsf T}(X+tI)J
+ =\sum_{i,j}H_{ij}^2
+ \left(\frac{t^2}{(t+x_i)^2(t+x_j)}
+       +\frac{t^2}{(t+x_j)^2(t+x_i)}\right).
+\]
+For $x_i\ne x_j$ the parenthesis is the divided difference of
+$k_t'(z)=1-t^2/(t+z)^2$, and at equality it is $k_t''(x_i)$. Drop any terms with $x_ix_j=0$ before integration. For $z\in[x/2,2x]$, $x>0$, the two derivatives are bounded in absolute value by $(16/x)k_t(x/2)$ and $(8/x^2)k_t(x/2)$, respectively. Thus differentiation under the integral is valid and
+\begin{align}
+ &P_p(X+\rho Y)+P_p(X-\rho Y)-2P_p(X) \notag\\
+ &\hspace{13mm}\ge p\rho^2\sum_{i,j:\,x_ix_j>0}
+      Y_{ij}^2\,\frac{x_i^{p-1}-x_j^{p-1}}{x_i-x_j} .\label{eq-lower}
+\end{align}
+Use the continuous value at equal positive eigenvalues. Add the right side of \eqref{eq-gram} to the same sum with $i,j$ exchanged. The combined numerator from $g$ is precisely the left side of \eqref{eq-ratio-target}. That scalar inequality bounds the result by the right side of \eqref{eq-lower}, proving \eqref{eq-site}.
+
+\section{Two scalar inequalities and the passage to words}
+\label{sec-scalar}
+
+The comparison uses a single intermediate binary channel. Its contrast
+$\rho$ must be large enough for the matrix estimate and small enough
+for a classical inequality. We verify both requirements at
+\[
+ q_0=\frac{8025649}{10^8},\qquad
+ p=\frac{27}{17},\qquad r=\frac{27}{10},\qquad
+ \rho=\sqrt{\frac{57076222}{10^8}} .
+\]
+Put $a=1-q_0$, $b=q_0$, $c=a-b$, $A=a^{1/p}$ and $D=b^{1/p}$.
+Thus $1/p+1/r=1$ and $A^p+D^p=1$. All finite decimals in this
+section are exact rationals.
+
+\subsection*{A bound uniform in the eigenvalue ratio}
+
+The scalar estimate needed for a pair of positive eigenvalues $x,y$ is
+\begin{equation}\label{eq-ratio-target}
+ (Ax+Dy)^p+(Dx+Ay)^p-x^p-y^p
+ \le p\rho^2xy\,\frac{x^{p-1}-y^{p-1}}{x-y}.
+\end{equation}
+At $x=y$ the quotient denotes $(p-1)x^{p-2}$. Both sides are
+symmetric and homogeneous of degree $p$. Take $x=1$ and $y=z^{17}$
+with $0<z\le1$. Write $N(z)=\sum_{j=0}^9z^j$ and
+$H(z)=\sum_{j=0}^{16}z^j$. Cancelling $1-z$ gives the equivalent
+inequality
+\begin{equation}\label{eq-ratio-reduced}
+ (A+Dz^{17})^p+(D+Az^{17})^p-1
+ \le z^{27}+p\rho^2z^{17}\frac{N(z)}{H(z)}.
+\end{equation}
+At $z=1$ this agrees with the diagonal convention since
+$N(1)/H(1)=10/17=p-1$.
+
+\paragraph{Quadratic majorants.}
+Write $u=z^{17}$. For each row in the following table, the left side of
+\eqref{eq-ratio-reduced} is bounded above throughout $[l,h]$ by
+$Q(z)=C+U(u-s)+V(u-s)^2$.
+\[
+\begin{array}{c|rrrr}
+ {}[l,h]&s&C&U&V\\ \hline
+ {}[0,0.92]&0&0&0.906504691&0.828471\\
+ {}[0.92,0.97]&0.2&0.211262&1.193626&0.636507\\
+ {}[0.97,1]&0.5&0.622170&1.533540&0.512287
+\end{array}
+\]
+In each row $l^{17}\ge s$. For $t\ge0$,
+\[
+ (1+t)^p\le 1+pt+\frac{135}{289}t^2 .
+\]
+Indeed, the second derivative of the left side is at most
+$p(p-1)=270/289$. Equivalently, substituting $t=(1+w)^{17}-1$
+leaves a polynomial with nonnegative coefficients after subtraction,
+which is the check used in the formal proof.
+
+Use $X=A$ and $Y=D$ in the first row. In the remaining rows round
+both entries up to $X=0.948688198171$ and $Y=0.204281129362$.
+In the next table, $S_0,S_1$ bound $(X+Ys)^p$ and $(Y+Xs)^p$
+from above. The entries $d_0,d_1$ bound $Y/(X+Ys)$ and $X/(Y+Xs)$
+from above in the same order.
+\[
+\begin{array}{c|rrrr}
+ s&S_0&S_1&d_0&d_1\\ \hline
+ 0&a&b&0.215330105040&4.644032471995\\
+ 0.2&0.983445224802&0.227816764870&0.206439574009&2.407723369595\\
+ 0.5&1.081926617696&0.540242597602&0.194400017000&1.397955982777
+\end{array}
+\]
+The rounding and first-row ratios follow by taking twenty-seventh
+powers and using $A^{27}=a^{17}$, $D^{27}=b^{17}$. The remaining
+power bounds follow by taking seventeenth powers. For example,
+$X+Yu\le(X+Ys)(1+d_0(u-s))$. Applying the quadratic estimate to
+both powers gives the stated majorant since
+\[
+ S_0+S_1-1\le C,\qquad
+ p(S_0d_0+S_1d_1)\le U,\qquad
+ \frac{135}{289}(S_0d_0^2+S_1d_1^2)\le V .
+\]
+
+\paragraph{A finite polynomial check.}
+It remains to check that $Q$ lies below the right side of
+\eqref{eq-ratio-reduced}. Form
+\[
+ P(z)=(z^{27}-Q(z))H(z)+\frac{770528997}{850000000} z^{17} N(z).
+\]
+In row order, factor out $z^k$ for $k=17,0,0$. Set
+$d=50-k$ and $P(z)/z^k=\sum_{i=0}^d b_i(z-l)^i$ as a polynomial.
+Put $S_j=\sum_{i=0}^j b_i(h-l)^i$. For reproducibility, if
+$P(z)=\sum_i e_i z^i$, the complete check is the finite recursion
+\[
+ b_i=\sum_{m=i}^d \binom mi l^{m-i}e_{m+k},\qquad
+ S_{-1}=0,\qquad S_j=S_{j-1}+b_j(h-l)^j .
+\]
+Exact rational arithmetic gives the following lower bounds.
+\[
+\begin{array}{c|rrr}
+ {}[l,h]&[0,0.92]&[0.92,0.97]&[0.97,1]\\ \hline
+ d+1&34&51&51\\
+ \text{lower bound on }\min_{0\le j\le d} S_j &10^{-8}&0.059&0.221
+\end{array}
+\]
+For $v=(z-l)/(h-l)$, the polynomial $P(z)/z^k$ equals
+$(1-v)\sum_{j=0}^{d-1} S_j v^j+S_d v^d$. This proves $P\ge0$ on the
+entire interval. The identity and positivity of its coefficients in
+this representation are checked separately in each row. Since
+$H(z)\ge1$, this proves \eqref{eq-ratio-reduced} and hence
+\eqref{eq-ratio-target}.
+
+\subsection*{A binary dual inequality}
+
+Let $T_\rho$ have diagonal entries $(1+\rho)/2$ and off-diagonal
+entries $(1-\rho)/2$. The channel $B$ has diagonal entries $a$ and
+off-diagonal entries $b$. For every nonnegative two-vector $f$ there
+exists a nonnegative two-vector $d$ satisfying
+\begin{equation}\label{eq-binary-dual}
+ \sum_y d_y^r\le\sum_z f_z^r,\qquad
+ \sum_z T_\rho(z\mid x) f_z\le d_x^a d_{1-x}^b
+ \quad(x=0,1).
+\end{equation}
+For $f=0$ take $d=0$. Otherwise interchange the two symbols if needed
+and divide $f$ by its mean. By homogeneity it suffices to treat
+$f=(1+t/\rho,1-t/\rho)$ for $0\le t\le\rho$. The two entries after
+applying $T_\rho$ are $1+t$ and $1-t$.
+
+\paragraph{The scalar test.}
+Put $u=a^{1/r}$, $v=b^{1/r}$, $U=u^a v^b$, $V=v^a u^b$.
+The required numerical comparison is
+\begin{equation}\label{eq-scalar-cap}
+ \left(\frac{1+\rho}{2}\right)^p+\left(\frac{1-\rho}{2}\right)^p
+ \le 0.84844482134 < 0.8484448329\le U^p .
+\end{equation}
+Squaring bounds $\rho$ between $0.755488067410$ and $0.755488067411$.
+Taking seventeenth powers bounds the two terms from above by
+$0.812933232848$ and $0.035511588492$. For the last inequality use
+$\log(U^p)=(p/r)(a\log a+b\log b)$. At each of
+$x=1/a,16b,2,1/0.8484448329$ put $w=(x-1)/(x+1)$. Since
+$0\le w<1$, the logarithm series and a geometric tail give
+\[
+ 0\le \tfrac12\log x-\sum_{j=0}^{15}\frac{w^{2j+1}}{2j+1}
+ \le \frac{w^{33}}{1-w^2}.
+\]
+In particular $\log a\ge-0.083660441288$,
+$\log b=\log(16b)-4\log 2\ge-2.522527647969$ and
+$\log 0.8484448329\le-0.164350213628$.
+Substitution gives \eqref{eq-scalar-cap}. The difference between the
+logarithms of $U^p$ and the sum on the left exceeds $10^{-8}$,
+using $-\log t\ge1-t$ for $t>0$.
+
+\paragraph{Construction of the two entries.}
+Let $t_0=(U-V)/(U+V)$. We have $1/3\le v\le u\le1$, by taking
+twenty-seventh powers. Thus $1/3\le V\le U\le1$ and
+$0\le t_0\le1/2<\rho$. For $t\ge t_0$ choose
+$d=(1+t)(u,v)/U$. The two geometric means are $1+t$ and
+$(1+t)V/U\ge1-t$. H\"older's inequality for the first row of
+$T_\rho$, followed by \eqref{eq-scalar-cap}, gives
+$1+t\le U(\sum_z f_z^r)^{1/r}$. Since $u^r+v^r=1$, this proves
+the norm bound in \eqref{eq-binary-dual}.
+
+For $0\le t\le t_0$ choose
+\[
+ d_0=\frac{(1+t)^{a/c}}{(1-t)^{b/c}},\qquad
+ d_1=\frac{(1-t)^{a/c}}{(1+t)^{b/c}}.
+\]
+Both geometric means now agree exactly with their targets because
+$a^2-b^2=c$. At $t_0$ this gives the same pair as the first
+construction, since the two equations for $\log d_0,\log d_1$ have
+determinant $c>0$. Write $J_s(t)=(1+t)^s+(1-t)^s$ and
+$\beta=(r/c-r)/2$. Multiplication by $(1-t^2)^\beta$ reduces the
+norm bound to
+\begin{equation}\label{eq-chord}
+ J_{r/c}(t)\le J_r(t/\rho)(1-t^2)^\beta .
+\end{equation}
+
+To interpolate between $0$ and $t_0$, consider the chord in the
+variable $t^2$. If $G'(0)=0$ and $G'''\ge0$, then
+$[G(t)-G(0)]/t^2$ is increasing for $t>0$. Indeed the derivative has
+the sign of $tG'(t)-2[G(t)-G(0)]$, whose initial value and slope
+vanish and whose second derivative is $tG'''(t)$. For $s>2$,
+\[
+ J_s'''(t)=s(s-1)(s-2)\big[(1+t)^{s-3}-(1-t)^{s-3}\big].
+\]
+We have $2<r<3<r/c$ and $0<\beta<1$. The left side of
+\eqref{eq-chord} therefore lies below its chord and each factor on
+the right lies above its chord. The first right factor increases,
+the second decreases. The product of their chords dominates the
+chord of their product, since the difference is
+$-\lambda(1-\lambda)\Delta_1\Delta_2\ge0$ for interpolation weight
+$\lambda$ and endpoint increments $\Delta_i$. Both sides agree at
+zero and the norm bound holds at $t_0$ by the first construction.
+This proves \eqref{eq-chord} and \eqref{eq-binary-dual}.
+
+\subsection*{From two symbols to arbitrary word laws}
+
+Write $B_n=B^{\otimes n}$ and $T_n=T_\rho^{\otimes n}$ on binary
+words of length $n$. For any nonnegative array $w(x,y)$ set
+\[
+ m_x=\prod_y\left(\frac{w(x,y)}{B_n(y\mid x)}\right)^{B_n(y\mid x)},
+ \qquad W_y=\sum_x w(x,y).
+\]
+All channel probabilities are positive, so a zero entry in a row
+makes the corresponding $m_x$ zero. We claim
+\begin{equation}\label{eq-classical-words}
+ \sum_z\left(\sum_x T_n(z\mid x)m_x\right)^p
+ \le \sum_y W_y^p .
+\end{equation}
+
+\paragraph{Induction for the dual vectors.}
+For every $f\ge0$ on words there is a $d\ge0$ on words with
+\[
+ \sum_y d_y^r\le\sum_z f_z^r,\qquad
+ \sum_z T_n(z\mid x)f_z\le\prod_y d_y^{B_n(y\mid x)}
+ \quad\text{for every }x .
+\]
+At length zero the claim is equality. To pass from $n$ to $n+1$,
+write $i,j,k$ for initial bits and $X,Y,Z$ for suffixes. For each $Z$
+apply \eqref{eq-binary-dual} to $f_{kZ}$ as a function of $k$, giving
+$e_{jZ}$. For each $j$ apply the induction hypothesis to $e_{jZ}$ as
+a function of $Z$, giving $d_{jY}$. Summing the two norm inequalities
+gives $\sum_{j,Y}d_{jY}^r\le\sum_{k,Z}f_{kZ}^r$. For fixed $i,X$,
+\begin{align*}
+ \sum_{k,Z} T_\rho(k\mid i) T_n(Z\mid X) f_{kZ}
+ &\le \sum_Z T_n(Z\mid X)\prod_j e_{jZ}^{B(j\mid i)}\\
+ &\le \prod_j\left(\sum_Z T_n(Z\mid X)e_{jZ}\right)^{B(j\mid i)}\\
+ &\le \prod_{j,Y}d_{jY}^{B(j\mid i)B_n(Y\mid X)} .
+\end{align*}
+The middle step is H\"older with exponents $1/a$ and $1/b$.
+The last line is the required geometric mean for $n+1$.
+
+\paragraph{Return to the array.}
+Set $g_z=\sum_x T_n(z\mid x)m_x$ and take $f_z=g_z^{p-1}$ in the
+dual assertion. Then $g_z f_z=f_z^r=g_z^p$. Multiply the dual
+inequality for $x$ by $m_x$. The weighted arithmetic--geometric mean
+inequality gives
+\[
+ m_x\sum_z T_n(z\mid x) f_z\le
+ \prod_y\left(\frac{w(x,y)d_y}{B_n(y\mid x)}\right)^{B_n(y\mid x)}
+ \le\sum_y w(x,y)d_y .
+\]
+Sum over $x$ and apply Young's inequality to obtain
+\[
+ \sum_z g_z^p\le\sum_y W_y d_y
+ \le\frac1p\sum_y W_y^p+\frac1r\sum_z g_z^p .
+\]
+This gives \eqref{eq-classical-words} without a normalization or
+strict positivity assumption on $w$.
+
+\paragraph{Combining the two comparisons.}
+For a bit $x$ and a word $X$ use the positive matrices
+\[
+ v_x=(\sqrt A,(-1)^x\sqrt D)^{\mathsf T},\qquad
+ M_x=v_xv_x^{\mathsf T},\qquad M_X=\bigotimes_j M_{X_j}.
+\]
+The one-site matrix inequality \eqref{eq-site} for arbitrary positive semidefinite $R_0,R_1$ reads
+\[
+ \operatorname{Tr}\!\left[\left(\sum_i M_i\otimes R_i\right)^p\right]
+ \le 2^{p-1}\sum_k\operatorname{Tr}\!\left[
+       \left(\sum_i T_\rho(k\mid i)R_i\right)^p\right] .
+\]
+For the first bit take $R_i=\sum_X m_{iX}M_X$.
+After this step, each term on the right has the same form on one
+fewer bit, with nonnegative weights $\sum_i T_\rho(k\mid i)m_{iX}$.
+Iteration and \eqref{eq-classical-words} give
+\[
+ \operatorname{Tr}\!\left[\left(\sum_x m_x M_x\right)^p\right]
+ \le 2^{n(p-1)}\sum_z\left(\sum_x T_n(z\mid x)m_x\right)^p
+ \le 2^{n(p-1)}\sum_y W_y^p .
+\]
+At every stage positivity of the remaining matrices suffices,
+even when they arise from correlated weights.
+
+\section{From powers to entropy}\label{sec-entropy}
+
+For $q=q_0$ let $\delta=1/r=(p-1)/p$ and fix an arbitrary word law $P$. Set
+\[
+ V=B_nP,\quad L_x=\sum_y B_n(y\mid x)\ln V_y,\quad
+ \eta=Q_nP,\quad \Sigma=Q_nu_n=\operatorname{diag}(a,b)^{\otimes n}.
+\]
+All $V_y$ are positive. We have $\sum_xP_xL_x=-H(V)$. In the word comparison choose
+\[
+ w(x,y)=P_x B_n(y\mid x)V_y^{-\delta},\quad
+ W_y=V_y^{1/p},\quad m_x=P_x e^{-\delta L_x}.
+\]
+The last two identities follow by summation and weighted geometric averaging, respectively, also when $P_x=0$. With $\tau=\sum_xm_x Q_x$ we obtain
+\begin{equation}\label{eq-pin-input}
+ \Tr\!\left[\left(\Sigma^{-\delta/2}\tau\Sigma^{-\delta/2}\right)^p\right]
+ \le e^{(p-1)n\ln 2}.
+\end{equation}
+Indeed $\Sigma^{-\delta/2}Q_x\Sigma^{-\delta/2}=M_x$ letter by letter.
+
+\subsection*{Only $n+1$ sectors}
+
+Let $\Pi_l$ project onto the words of Hamming weight $l$, and put
+$\bar\eta=\sum_{l=0}^n\Pi_l\eta\Pi_l$. Pick an orthonormal eigenbasis $(v_j)$ of $\bar\eta$ inside these sectors. In this basis write $r_j,t_j,s_j$ for the diagonal entries of $\eta,\tau,\Sigma$, respectively. The first list is the spectrum of $\bar\eta$ and the last matrix is diagonal. We need the bound
+\begin{equation}\label{eq-overhead}
+ H(r)=S(\bar\eta)\le S(\eta)+\ln(n+1).
+\end{equation}
+To see this write $\eta=\sum_i\lambda_i u_i u_i^{\mathsf T}$ spectrally. Form a rectangular matrix with columns $\sqrt{\lambda_i}\Pi_lu_i$. Its product with its transpose is $\bar\eta$. The reverse product has the same entropy and diagonal $\lambda_i\|\Pi_lu_i\|^2$. By scalar concavity applied in an eigenbasis, diagonal entropy bounds matrix entropy from above. This diagonal distribution has first marginal $\lambda$ and at most $n+1$ possible second labels, giving \eqref{eq-overhead}.
+
+Each product letter has diagonal $\Sigma$ in the original basis. Since $\ln\Sigma$ is constant within each sector,
+\[
+ \sum_j r_j\ln s_j=\Tr(\eta\ln\Sigma)=\Tr(\Sigma\ln\Sigma)=-nh(q_0).
+\]
+Convexity of $z^p$ applied to diagonal entries in \eqref{eq-pin-input} gives
+$\sum_j(t_j/s_j^\delta)^p\le e^{(p-1)n\ln 2}$.
+\subsection*{A scalar inequality in the common basis}
+
+Put $b_{xj}=P_x\langle v_j,Q_xv_j\rangle$, so
+$\sum_x b_{xj}=r_j$, $\sum_j b_{xj}=P_x$ and
+$t_j=\sum_x b_{xj}e^{-\delta L_x}$. For $r_j>0$, concavity of the logarithm gives
+\[
+ r_j\ln t_j \ge r_j\ln r_j-\delta\sum_x b_{xj}L_x.
+\]
+Apply $\ln z\le z-1$ to
+$z=(t_j/s_j^\delta)^p e^{-(p-1)n\ln2}/r_j$. Using $p\delta=p-1$ yields
+\[
+ (p-1)\left(r_j\ln r_j-r_j\ln s_j-\sum_x b_{xj}L_x-r_j n\ln2\right)
+ \le (t_j/s_j^\delta)^p e^{-(p-1)n\ln2}-r_j .
+\]
+When $r_j=0$ both sides vanish. Summing over $j$ gives
+$H(V)-H(r)+nh(q_0)\le n\ln 2$. Together with \eqref{eq-overhead} this proves
+\[
+ F_n(P)\le n(\ln2-h(q_0))+\ln(n+1).
+\]
+Apply this bound to $k$ independent copies of the entire $n$-bit word law. Both output entropies add under products. Dividing by $k$ leaves the error $\ln(nk+1)/k$, which vanishes. This proves \eqref{eq-max} at $q_0$.
+
+\subsection*{Decreasing the error}
+
+At any $q$ the assertion \eqref{eq-max} compares two deficits from the respective uniform-input outputs,
+\[
+ nh(q)-S(Q_nP)\le n\ln2-H(B_nP).
+\]
+As $q$ decreases from $q_0$, the right side increases weakly since extra independent flips recover the channel at $q_0$. For the left side average the side ensemble over all input translations. Its average is $Q_nu_n$ and every translated state has entropy $S(Q_nP)$. Thus the left side is the entropy of the average minus the average entropy.
+
+The higher-error pair of letters can be mapped isometrically to the lower-error letters tensored with two unit vectors of overlap $(1-2q_0)/(1-2q)$. Their Gram matrices agree. Discarding that extra system cannot increase the ensemble information. The formal proof uses the equivalent Gram representation and convexity of the binary entropy gap under averaging over signs. Tensoring the map gives the required inequality on words. This includes $q=0$ and completes the proof of Theorem~\ref{main}.
+
+\section{Correspondence with Lean}
+
+The Lean 4.37.0 proof culminates in \lean{BB84.Exact.measured\_rate} in \lean{MeasuredRate.lean}. The expression \lean{compoundRate} takes the supremum over positive block lengths of the normalized optimal value of \eqref{eq-D}. The declaration proves the finite maximum, the supremum and the limit. Theorems \lean{measured\_attainment} and \lean{measured\_private} give the flip construction and the result with constant public preprocessing label, respectively.
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.18}\begin{tabular}{@{}p{0.43\linewidth}p{0.52\linewidth}@{}}
+\hline
+Mathematical step & Selected declarations in \lean{BB84.Exact}\\
+\hline
+Bell measurement and arbitrary purification & \lean{measured\_marginal}, \lean{side\_entropy},\newline \lean{measured\_reference}\\
+Ensemble score and translations & \lean{mask\_score}, \lean{orbit\_score}, \lean{envelope\_gap}\\
+Interior and boundary estimates & \lean{Mini.Pair.interior}, \lean{Mini.edge}\\
+Conditional and all-length minimum & \lean{conditional}, \lean{lift\_min}, \lean{all\_minima}\\
+Power estimates and scalar reduction & \lean{Pow.upGram}, \lean{Pow.lower}, \lean{Pow.site\_fixed}\\
+Scalar tests and passage to words & \lean{divdiff}, \lean{geometric}, \lean{Pow.compare}\\
+Entropy and repetition & \lean{pinchBasis}, \lean{Pow.basis\_estimate}, \lean{repeat\_block}\\
+All-length maximum & \lean{max\_down}, \lean{maxF}, \lean{all\_maxima}\\
+\hline
+\end{tabular}
+\end{center}
+
+The source definitions use the complex Gram matrix of the purification amplitudes. After reduction the letters have real coordinates, so real symmetric matrices suffice. The archive contains the exact inequalities for the rational parameters and checks the polynomial identities in Lean. The operational identification of \eqref{eq-sec} with the source formula uses the external coding and continuity results in Section~1. The formal statements concern the entropy optimization and its limit.
+
+\subsection*{How the measured score is represented}
+
+A purification is stored as a complex amplitude matrix $\Psi$ with one column for each pair of measured words $(x,y)$. Its column Gram matrix is the specified real Bell density. This convention allows the row dimension to vary independently of the block length. For any nonnegative classical selection weight $d(x)$, let $\Psi_d$ multiply column $(x,y)$ by $\sqrt{d(x)}$. The two unnormalized marginals are
+\[
+ E_d=\Psi_d\Psi_d^*,\qquad
+ b_d(y)=\sum_x d(x)\|\Psi_{x,y}\|^2 ,
+\]
+where $\Psi_{x,y}$ denotes the corresponding column. Define
+$C(d)=S(E_d)-\sum_y[-b_d(y)\ln b_d(y)]$. For a stochastic array $A(t,u\mid x)$ let $d_{tu}(x)=A(t,u\mid x)$ and $d_t=\sum_u d_{tu}$. The formal score \lean{measuredScore} is exactly
+\[
+ \sum_{t,u} C(d_{tu})-\sum_t C(d_t).
+\]
+This is the difference in \eqref{eq-D}, including null public cells. In this display $t$ indexes the public alphabet. The Bell coupling is a separate variable in \lean{sourceValues}. The latter set ranges over all admissible couplings and all finite purifications for the fixed array. The infimum over that set precedes maximization over the arrays in \lean{compoundScores}.
+
+\subsection*{Scope of the verification}
+
+The archive provides the sources, pinned dependency revisions, theorem signatures and a script for a clean rebuild and kernel replay. Its arithmetic certificate for the divided difference uses three exact polynomial identities. The parameter check \lean{Fractional.margin} certifies the logarithmic slack in \eqref{eq-scalar-cap}. The argument uses a fixed rational order. It requires no optimization over orders and draws no conclusion about a transition at $q_0$.
+
+\newpage
+
+\section*{References}
+\begingroup\small\raggedright
+
+\referenceitem{1}C. H. Bennett and G. Brassard. \href{https://arxiv.org/abs/2003.06557}{Quantum cryptography: Public key distribution and coin tossing}. IEEE International Conference on Computers, Systems and Signal Processing, Bangalore, pp. 175–179 (1984). \href{https://doi.org/10.1016/j.tcs.2014.05.025}{Anniversary reprint} (2014).
+
+\referenceitem{2}I. Devetak and A. Winter. \href{https://doi.org/10.1098/rspa.2004.1372}{Distillation of secret key and entanglement from quantum states}. \emph{Proceedings of the Royal Society A} \textbf{461}, 207–235 (2005). See \href{https://arxiv.org/pdf/quant-ph/0306078\#page=2}{Theorem 1} and \href{https://arxiv.org/pdf/quant-ph/0306078\#page=5}{Theorem 6}.
+
+\referenceitem{3}H. Boche and G. Janßen. \href{https://arxiv.org/pdf/1604.05530v2\#page=8}{Distillation of secret-key from a class of compound memoryless quantum sources}. arXiv:1604.05530v2 (2016). Theorem 8 and Eq.~(11).
+
+\referenceitem{4}A. Winter. \href{https://arxiv.org/pdf/1507.07775v6\#page=2}{Tight uniform continuity bounds for quantum entropies: conditional entropy, relative entropy distance and energy constraints}. \emph{Communications in Mathematical Physics} \textbf{347}, 291--313 (2016). Lemma 2.
+
+\referenceitem{5}R. Renner, N. Gisin and B. Kraus. \href{https://doi.org/10.1103/PhysRevA.72.012332}{Information-theoretic security proof for quantum-key-distribution protocols}. \emph{Physical Review A} \textbf{72}, 012332 (2005). See Eq.~(9) and Fig.~2.
+
+\referenceitem{6}G. Smith, J. M. Renes and J. A. Smolin. \href{https://arxiv.org/pdf/quant-ph/0607018v2\#page=3}{Structured Codes Improve the Bennett-Brassard-84 Quantum Key Rate}. \emph{Physical Review Letters} \textbf{100}, 170502 (2008). See Eqs.~(8)--(10).
+
+\referenceitem{7}A. Tikku, M. Berta and J. M. Renes. \href{https://arxiv.org/pdf/2002.06580v2\#page=7}{Non-additivity in classical-quantum wiretap channels}. \emph{IEEE Journal on Selected Areas in Information Theory} \textbf{1}, 526–535 (2020). See Lemma 2, Theorem 3, Eq.~(25) and Appendix B.
+
+\referenceitem{8}M. Hayashi and F. Salek. \href{https://arxiv.org/html/2610.03580v1\#S4}{From Symmetry to Secrecy: Covariant Classical–Quantum Wiretap Channels}. arXiv:2610.03580v1 (2026). See Lemma III.1, Theorem IV.1, Corollary IV.2, and \href{https://arxiv.org/html/2610.03580v1\#S8}{Theorem VIII.1}.
+
+\referenceitem{9}Z. He. \href{https://worldresearchstate.com/research/papers/WRS-P000056/v/1/paper.pdf\#page=4}{Erasure extremality and rigidity for binary information combining with quantum side information}. WRS-P000056, v1, 21 November 2026. See §§2.1--2.2, (T2), (T5) and \href{https://worldresearchstate.com/research/papers/WRS-P000056/v/1/paper.pdf\#page=16}{(K14)}.
+
+\referenceitem{10}S. Bhalerao, L. Lami, F. Leditzky, D. Leung, F. A. Mele, G. Smith and M. Tomamichel. \href{https://arxiv.org/pdf/2612.22841v1\#page=11}{Single-letter quantum capacity of low-noise channels}. arXiv:2612.22841v1 (2026). Lemmas 6--7 and \href{https://arxiv.org/pdf/2612.22841v1\#page=36}{Appendix A, (A1)--(A2)}.
+
+\referenceitem{11}J. Lyu and G. He. \href{https://arxiv.org/pdf/2612.20408v1\#page=12}{The Capacity of CSS and Stabilizer Codes over Pauli Channels}. Preprint arXiv:2612.20408v1 (2026). Theorems I.1 and V.1, Lemma V.3 and Appendix III-B, (51)--(54).
+
+\referenceitem{12}S. Das. \href{https://arxiv.org/pdf/2612.25093v2\#page=23}{Single-letter quantum capacity and the limits of local analysis}. arXiv:2612.25093v2 (2026). Supplement, §II.K, (S94)--(S98).
+
+\referenceitem{13}O. Kern and J. M. Renes. \href{https://arxiv.org/pdf/0712.1494v2\#page=8}{Improved one-way rates for BB84 and 6-state protocols}. \emph{Quantum Information \& Computation} \textbf{8}, 756–772 (2008). See §2.1.1 and Fig. 3.
+
+\referenceitem{14}A. R. Motavalli. \emph{Fixed Hamming weights and the one-way positivity threshold for ideal BB84}. Manuscript, 29 December 2026. Theorem 1.
+
+\referenceitem{15}F. Salek and M. Hayashi. \href{https://arxiv.org/pdf/2610.18785\#page=15}{Relative-Entropy Geometry and Convergence in Nonconvex Wiretap Optimization}. arXiv:2610.18785v1 (2026).
+
+\referenceitem{16}A. R. Motavalli. \href{https://github.com/alirezmota-zo/bb84-one-way-key-distillation/blob/7ce4fbefbf71b475ebb319636218d502b96bbd87/Paper.pdf}{One-way key distillation at 13.4\% error}. \href{https://github.com/alirezmota-zo/bb84-one-way-key-distillation/releases/tag/v1}{Release v1}, 27 December 2026. See \href{https://github.com/alirezmota-zo/bb84-one-way-key-distillation/blob/7ce4fbefbf71b475ebb319636218d502b96bbd87/Paper.tex\#L129-L145}{Theorem 1}.
+\endgroup
+\end{document}

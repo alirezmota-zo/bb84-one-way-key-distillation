@@ -2,6 +2,14 @@
 
 **Ali Reza Motavalli** · Independent researcher · [Contact](mailto:armotresearch@gmail.com) · [Support this research](https://alirezmota-zo.github.io/donate)
 
+## 29 December 2026 — The optimal one-way key rate of ideal BB84 at low error
+
+[Read the paper](exact-rate-2026-12-29/Paper.pdf) · [LaTeX source](exact-rate-2026-12-29/Paper.tex) · [Lean proof archive](exact-rate-2026-12-29/LeanProof.zip) · [SHA-256 checksums](exact-rate-2026-12-29/SHA256SUMS)
+
+For the ideal measured i.i.d. Bell-diagonal source with equal bit and phase error probabilities, the paper determines the exact optimal gross one-way asymptotic key rate per sifted bit for every (0\le q\le 0.08025649), including arbitrary randomized forward classical block preprocessing with a public auxiliary. Independent private flips attain the optimum in this interval. Above it the unrestricted exact rate curve remains open.
+
+The mathematical measured-source entropy optimization and regularized limit are formalized in Lean 4.37.0 (77 modules, 1,032 theorems, standard axioms only); the operational source coding theorem is an established external input. See [reproduction instructions](exact-rate-2026-12-29/README.md). No device-level, finite-key or nonproduct security claim is made.
+
 ## 29 December 2026 — Fixed Hamming weights and the one-way positivity threshold for ideal BB84
 
 [Read the paper](threshold-2026-12-29/Paper.pdf) · [LaTeX source](threshold-2026-12-29/Paper.tex) · [Lean proof archive](threshold-2026-12-29/LeanProof.zip) · [SHA-256 checksums](threshold-2026-12-29/SHA256SUMS)
